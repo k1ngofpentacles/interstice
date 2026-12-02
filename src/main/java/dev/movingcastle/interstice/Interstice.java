@@ -1,5 +1,7 @@
 package dev.movingcastle.interstice;
 
+import dev.movingcastle.castlelib.feature.CastleLibFeatures;
+import dev.movingcastle.castlelib.feature.Feature;
 import dev.movingcastle.interstice.ports.Ports;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -14,6 +16,8 @@ public final class Interstice {
     public static final String MODID = "interstice";
 
     public Interstice(IEventBus modBus, ModContainer container) {
+        // Castle Lib's electrum and silver ores are opt-in (split S1b); Interstice switches them on (USER ruling, lq-122).
+        CastleLibFeatures.require(Feature.ELECTRUM, Feature.SILVER_ORES);
         Ports.init(modBus, container);
     }
 }

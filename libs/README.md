@@ -2,4 +2,4 @@ Put the jars this mod compiles against here. They are compile-only and gitignore
 
 Required:
 - `thaumaturge-1.21.1-NeoForge-1.1.1.jar` (All Rights Reserved). Already in the moving castle pack's `mods` folder.
-- `castlelib-0.7.7.1-neoforge-1.21.1-0.7.7.1.jar` (Castle Lib, built from `mods/castle-lib`; newest build is fine).
+- `castlelib-0.7.8.1-neoforge-1.21.1-0.7.8.1.jar` (Castle Lib, built from `mods/castle-lib`; newest build is fine).
