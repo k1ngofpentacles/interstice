@@ -1,0 +1,21 @@
+{
+  "style": "instant",
+  "root": {
+    "part": "thaumaturge:origin",
+    "children": [
+      {
+        "part": "thaumaturge:projectile",
+        "children": [
+          {
+            "part": "thaumaturge:imbue",
+            "aspect": "thaumaturge:terra",
+            "settings": {
+              "potency": 1,
+              "duration": 2
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

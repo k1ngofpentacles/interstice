@@ -1,0 +1,19 @@
+{
+  "style": "instant",
+  "root": {
+    "part": "thaumaturge:origin",
+    "children": [
+      {
+        "part": "thaumaturge:projectile",
+        "children": [
+          {
+            "part": "thaumaturge:fire",
+            "settings": {
+              "power": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.movingcastle.interstice.ports.concilium.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["OwnWardSwirlMixin"],
+  "injectors": { "defaultRequire": 0 }
+}

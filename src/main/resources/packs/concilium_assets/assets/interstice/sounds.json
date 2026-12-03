@@ -1,0 +1,38 @@
+{
+  "knot_answer": {
+    "subtitle": "subtitles.interstice.knot_answer",
+    "sounds": [
+      {
+        "name": "interstice:knot_answer",
+        "stream": false
+      }
+    ]
+  },
+  "knot_thin": {
+    "subtitle": "subtitles.interstice.knot_thin",
+    "sounds": [
+      {
+        "name": "interstice:knot_thin",
+        "stream": false
+      }
+    ]
+  },
+  "knot_cult": {
+    "subtitle": "subtitles.interstice.knot_cult",
+    "sounds": [
+      {
+        "name": "interstice:knot_cult",
+        "stream": false
+      }
+    ]
+  },
+  "knot_empty": {
+    "subtitle": "subtitles.interstice.knot_empty",
+    "sounds": [
+      {
+        "name": "interstice:knot_empty",
+        "stream": false
+      }
+    ]
+  }
+}

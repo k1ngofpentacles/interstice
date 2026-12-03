@@ -1,0 +1,120 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "interstice:item/tally_knot"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -45,
+        6
+      ],
+      "translation": [
+        0.5,
+        4.3,
+        0
+      ],
+      "scale": [
+        0.32,
+        0.32,
+        0.32
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        -45,
+        6
+      ],
+      "translation": [
+        0.5,
+        4.3,
+        0
+      ],
+      "scale": [
+        0.32,
+        0.32,
+        0.32
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        1.5,
+        -2.6
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        1.5,
+        -2.6
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "interstice:knot": 0.1
+      },
+      "model": "interstice:item/tally_knot_resting"
+    },
+    {
+      "predicate": {
+        "interstice:knot": 0.2
+      },
+      "model": "interstice:item/tally_knot_frayed"
+    },
+    {
+      "predicate": {
+        "interstice:knot": 0.5
+      },
+      "model": "interstice:item/tally_knot_lit"
+    },
+    {
+      "predicate": {
+        "interstice:knot": 0.6
+      },
+      "model": "interstice:item/tally_knot_gutter"
+    },
+    {
+      "predicate": {
+        "interstice:knot": 0.7
+      },
+      "model": "interstice:item/tally_knot_pull_left"
+    },
+    {
+      "predicate": {
+        "interstice:knot": 0.8
+      },
+      "model": "interstice:item/tally_knot_pull_right"
+    },
+    {
+      "predicate": {
+        "interstice:knot": 0.9
+      },
+      "model": "interstice:item/tally_knot_slack"
+    }
+  ]
+}

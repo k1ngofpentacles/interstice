@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thaumicconcilium:crimson_paladin",
+    "thaumicconcilium:crimson_bulwark",
+    "thaumaturge:cultist_ranger",
+    "thaumaturge:cultist_ranger_captain",
+    "thaumicconcilium:crimson_ranger"
+  ]
+}

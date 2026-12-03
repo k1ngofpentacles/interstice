@@ -1,0 +1,33 @@
+{
+  "category": "thaumicconcilium:concilium",
+  "name": "research.interstice.fae.title",
+  "parents": [
+    "thaumicconcilium:thaumaturges",
+    "interstice:scanned/fae"
+  ],
+  "column": -5,
+  "row": 9,
+  "icons": [
+    "interstice:fae_spawn_egg"
+  ],
+  "stages": [
+    {
+      "text": "research.interstice.fae.stage_0"
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:victus",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 1
+    }
+  ],
+  "complexity": 1,
+  "meta": [
+    "hidden",
+    "autounlock"
+  ]
+}
