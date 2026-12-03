@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import dev.movingcastle.castlelib.client.rig.PoseModifier;
 import dev.movingcastle.castlelib.client.rig.PoseModifiers;
 import dev.movingcastle.castlelib.client.rig.PoseView;
+import dev.movingcastle.castlelib.physiology.BodyBand;
 import dev.movingcastle.interstice.Interstice;
 import dev.movingcastle.interstice.client.anim.StepMath.Step;
 import java.io.Reader;
@@ -43,13 +44,21 @@ public final class StepPose implements PoseModifier, ResourceManagerReloadListen
 
     static StepMath.Tracks load(ResourceManager manager) {
         try (Reader r = manager.openAsReader(FILE)) {
-            JsonObject tracks = JsonParser.parseReader(r).getAsJsonObject().getAsJsonObject("tracks");
+            JsonObject root = JsonParser.parseReader(r).getAsJsonObject();
+            JsonObject tracks = root.getAsJsonObject("tracks");
             return new StepMath.Tracks(track(tracks.getAsJsonObject("fresh")), track(tracks.getAsJsonObject("spent")),
-                    track(tracks.getAsJsonObject("chain")));
+                    track(tracks.getAsJsonObject("chain")), overlay(root.getAsJsonArray("tired_overlay")));
         } catch (Exception ex) {
             LOGGER.warn("[interstice] step-up pose keys not loaded: {}", ex.toString());
             return null;
         }
+    }
+
+    private static double[] overlay(JsonArray a) {
+        double[] out = new double[StepMath.CHANNELS];
+        if (a == null || a.size() != out.length) return out;
+        for (int i = 0; i < out.length; i++) out[i] = a.get(i).getAsDouble();
+        return out;
     }
 
     private static StepMath.Track track(JsonObject o) {
@@ -77,6 +86,11 @@ public final class StepPose implements PoseModifier, ResourceManagerReloadListen
         if (w <= 0.0) return;
         double[] o = OUT;
         StepMath.pose(s, now, o, 0);
+        StepMath.Tracks data = StepTracker.data();
+        if (data != null) {
+            double tw = StepMath.tiredWeight(BodyBand.band(BodyBand.of(e.getId())), s.variant);
+            if (tw > 0.0) for (int k = 0; k < StepMath.CHANNELS; k++) o[k] += data.tired()[k] * tw;
+        }
         String lead = s.rightLead ? "right" : "left";
         String trail = s.rightLead ? "left" : "right";
         var leadLeg = s.rightLead ? model.rightLeg : model.leftLeg;

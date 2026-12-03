@@ -38,14 +38,14 @@ side = "BOTH"
 [[dependencies.interstice]]
 modId = "castlelib"
 type = "required"
-versionRange = "[0.8.3,)"
+versionRange = "[0.8.4,)"
 ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.interstice]]
 modId = "thaumicconcilium"
 type = "optional"
-versionRange = "*"
+versionRange = "[0.43.0,)"
 ordering = "AFTER"
 side = "BOTH"
 
@@ -78,6 +78,13 @@ ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.interstice]]
+modId = "neovitae"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.interstice]]
 modId = "botania"
 type = "optional"
 versionRange = "*"
@@ -89,3 +96,6 @@ config = "interstice.client.mixins.json"
 
 [[mixins]]
 config = "interstice.gadomancy.client.mixins.json"
+
+[[mixins]]
+config = "interstice.concilium.client.mixins.json"

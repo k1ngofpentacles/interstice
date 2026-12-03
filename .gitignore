@@ -5,6 +5,7 @@ out/
 .idea/
 *.iml
 libs/*.jar
+libs/old/
 
 # never published (workspace notes, agent config, Python caches)
 CLAUDE.md

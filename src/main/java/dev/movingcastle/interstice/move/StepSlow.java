@@ -25,8 +25,8 @@ public final class StepSlow {
 
     /** PROVISIONAL(a0-slow): speed factor by band (FRESH, WORN, SPENT, SURGE, CRASH). */
     private static final double[] FACTOR = {0.85, 0.70, 0.50, 0.90, 0.50};
-    /** PROVISIONAL(a0-slow): slow length in ticks by band (same order). */
-    private static final int[] TICKS = {8, 9, 11, 8, 11};
+    /** PROVISIONAL(a0-slow): slow length in ticks by band (same order): the step's length (A0d: the climb is 10 / 12 / 14). */
+    private static final int[] TICKS = {10, 12, 14, 10, 14};
 
     /** Players with a slow running: UUID to the game tick it ends on. Server thread only. */
     private static final Map<UUID, Long> ACTIVE = new HashMap<>();

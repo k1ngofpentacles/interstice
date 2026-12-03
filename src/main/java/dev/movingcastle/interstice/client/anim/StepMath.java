@@ -11,8 +11,8 @@ public final class StepMath {
     public static final int SPENT = 2;
     public static final int HALF = 3;
 
-    /** PROVISIONAL(a0-stairs): the half-block (stairs, slabs) step: curve ticks, pose ticks, pose strength. */
-    public static final double HALF_CURVE_TICKS = 3.0;
+    /** PROVISIONAL(a0-stairs, a0-climb): the half-block (stairs, slabs) step: curve ticks, pose ticks, pose strength. */
+    public static final double HALF_CURVE_TICKS = 4.0; // PROVISIONAL(a0-climb) (was 3, ease-out)
     public static final double HALF_POSE_TICKS = 4.0;
     public static final double HALF_POSE_STRENGTH = 0.5;
 
@@ -62,33 +62,54 @@ public final class StepMath {
         return k * k;
     }
 
-    /** Ticks the height curve of a variant takes. PROVISIONAL(a0-curve) values come from the approved sheets. */
+    /**
+     * PROVISIONAL(a0-climb): the climb reads as a climb, not a pop (user, 2026-12-03). Each variant's height curve holds near 0
+     * for {@code HOLD} ticks (the body gathers), then rises on a smootherstep to the full rise at {@code ticks}. Worn is halfway
+     * between fresh and spent. The half-block step (stairs, slabs) rises on a smoothstep with no hold.
+     */
+    public static final double FRESH_TICKS = 10.0, WORN_TICKS = 12.0, SPENT_TICKS = 14.0;
+    public static final double FRESH_HOLD = 1.0, WORN_HOLD = 1.75, SPENT_HOLD = 2.5;
+    /** PROVISIONAL(a0-climb): the most the summed lag of chained steps may sink the body below the hitbox (blocks). */
+    public static final double LAG_CAP = 1.0;
+    /** PROVISIONAL(a0-climb): plant dip centre and half width in ticks (after the hold), by variant. */
+    public static final double FRESH_DIP_AT = 3.2, FRESH_DIP_W = 1.4, SPENT_DIP_AT = 5.4, SPENT_DIP_W = 2.0;
+
+    /** Ticks the height curve of a variant takes (and the length of the step's pose and slow). */
     public static double curveTicks(int variant) {
         return switch (variant) {
-            case SPENT -> 11.0;
-            case WORN -> 9.5;
+            case SPENT -> SPENT_TICKS;
+            case WORN -> WORN_TICKS;
             case HALF -> HALF_CURVE_TICKS;
-            default -> 8.0;
+            default -> FRESH_TICKS;
         };
     }
 
-    /** Share (0..1) of the rise the eased body has shown after {@code t} ticks. */
-    public static double curve(int variant, double t) {
-        double fresh = easeOut(t / 8.0);
-        double u = Math.min(Math.max(t / 11.0, 0.0), 1.0);
-        double spent = 0.5 * easeOut(u) + 0.5 * (3 * u * u - 2 * u * u * u);
+    /** Ticks the curve holds near 0 before it rises. */
+    public static double holdTicks(int variant) {
         return switch (variant) {
-            case SPENT -> spent;
-            case WORN -> 0.5 * (fresh + spent);
-            case HALF -> easeOut(t / HALF_CURVE_TICKS);
-            default -> fresh;
+            case SPENT -> SPENT_HOLD;
+            case WORN -> WORN_HOLD;
+            case HALF -> 0.0;
+            default -> FRESH_HOLD;
         };
     }
 
-    /** The plant dip in blocks (<= 0): 1.2 px at tick 2.6 fresh, 1.6 px at 4.4 spent, halfway worn, none for a half step. */
+    static double smootherstep(double u) {
+        u = Math.min(Math.max(u, 0.0), 1.0);
+        return u * u * u * (u * (u * 6 - 15) + 10);
+    }
+
+    /** Share (0..1) of the rise the eased body has shown after {@code t} ticks: a hold, then an ease-in-out. */
+    public static double curve(int variant, double t) {
+        double hold = holdTicks(variant);
+        double u = (t - hold) / (curveTicks(variant) - hold);
+        return variant == HALF ? smoothstep(u) : smootherstep(u);
+    }
+
+    /** The plant dip in blocks (<= 0): 1.2 px fresh, 1.6 px spent, halfway worn, none for a half step. */
     public static double dip(int variant, double t) {
-        double fresh = -bump(t, 2.6, 1.1) * 1.2 / 16.0;
-        double spent = -bump(t, 4.4, 1.6) * 1.6 / 16.0;
+        double fresh = -bump(t, FRESH_DIP_AT, FRESH_DIP_W) * 1.2 / 16.0;
+        double spent = -bump(t, SPENT_DIP_AT, SPENT_DIP_W) * 1.6 / 16.0;
         return switch (variant) {
             case SPENT -> spent;
             case WORN -> 0.5 * (fresh + spent);
@@ -105,7 +126,7 @@ public final class StepMath {
             double el = Math.max(0.0, now - s.start);
             if (el < s.ticks) sum += s.rise * (1.0 - curve(s.variant, el));
         }
-        return sum;
+        return Math.min(sum, LAG_CAP);
     }
 
     public static double dips(Step[] steps, int n, double now) {
@@ -133,7 +154,11 @@ public final class StepMath {
             this.values = values;
         }
 
-        /** Linear blend between the two keys around t; holds the first and last key outside. */
+        /**
+         * Catmull-Rom (C1, a cubic Hermite with finite-difference tangents) between the two keys around t, exact at the
+         * keys; the end keys are clamped (the tangent there is the one-sided slope over two spans). Holds the first and last
+         * key outside. PROVISIONAL(a0-climb): linear blending stopped and started at every key (choppy at a distance).
+         */
         public void sample(double t, double[] out) {
             int n = times.length;
             if (t <= times[0]) {
@@ -146,14 +171,43 @@ public final class StepMath {
             }
             int i = 1;
             while (times[i] < t) i++;
-            double u = (t - times[i - 1]) / (times[i] - times[i - 1]);
+            double dt = times[i] - times[i - 1];
+            double u = (t - times[i - 1]) / dt;
+            double u2 = u * u, u3 = u2 * u;
+            double h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
             double[] a = values[i - 1], b = values[i];
-            for (int c = 0; c < CHANNELS; c++) out[c] = a[c] + (b[c] - a[c]) * u;
+            for (int c = 0; c < CHANNELS; c++) {
+                double ma = tangent(i - 1, c), mb = tangent(i, c);
+                out[c] = h00 * a[c] + h10 * dt * ma + h01 * b[c] + h11 * dt * mb;
+            }
+        }
+
+        private double tangent(int k, int c) {
+            int n = times.length;
+            if (k == 0) return (values[1][c] - values[0][c]) / (2 * (times[1] - times[0]));
+            if (k == n - 1) return (values[n - 1][c] - values[n - 2][c]) / (2 * (times[n - 1] - times[n - 2]));
+            return (values[k + 1][c] - values[k - 1][c]) / (times[k + 1] - times[k - 1]);
         }
     }
 
     /** The three tracks of the data file. */
-    public record Tracks(Track fresh, Track spent, Track chain) {
+    public record Tracks(Track fresh, Track spent, Track chain, double[] tired) {
+        public Tracks {
+            if (tired == null || tired.length != CHANNELS) tired = new double[CHANNELS];
+        }
+    }
+
+    /**
+     * A0d: strength (0..1) of the tired overlay for a band: spent and crash 1, worn 0.5, else 0. The first step of a spent
+     * climb already plays the spent track, so it takes no overlay ({@code variant == SPENT}).
+     */
+    public static double tiredWeight(int band, int variant) {
+        if (variant == SPENT) return 0.0;
+        return switch (band) {
+            case 2, 4 -> 1.0; // BodyBand.SPENT, CRASH
+            case 1 -> 0.5; // BodyBand.WORN
+            default -> 0.0;
+        };
     }
 
     private static void swapSides(double[] v) {
@@ -207,8 +261,9 @@ public final class StepMath {
     /** Strength (0..1) of the pose against the walk cycle: eased in at a lone step's start, out at its end. */
     public static double envelope(Step s, double now) {
         double el = now - s.start;
-        double in = (s.pred != null && chained(s, now)) ? 1.0 : Math.min(1.0, el / POSE_IN);
-        double out = Math.min(1.0, (s.ticks - el) / POSE_OUT);
+        // PROVISIONAL(a0-climb): smoothstep ease in and out (a linear ramp showed a kink at both ends)
+        double in = (s.pred != null && chained(s, now)) ? 1.0 : smoothstep(el / POSE_IN);
+        double out = smoothstep((s.ticks - el) / POSE_OUT);
         double w = Math.max(0.0, Math.min(in, out));
         return s.half ? w * HALF_POSE_STRENGTH : w;
     }

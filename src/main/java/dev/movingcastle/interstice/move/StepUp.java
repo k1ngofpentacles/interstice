@@ -29,6 +29,7 @@ public final class StepUp {
     /** Game-bus listeners (server and client; the handlers act on server players only). */
     public static void init(net.neoforged.bus.api.IEventBus modBus) {
         StepSlow.init();
+        BodyCommand.init();
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, e -> applyIfServer(e.getEntity()));
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerRespawnEvent.class, e -> applyIfServer(e.getEntity()));
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, e -> applyIfServer(e.getEntity()));

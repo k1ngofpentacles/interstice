@@ -62,6 +62,10 @@ public final class StepTracker {
         });
     }
 
+    static StepMath.Tracks data() {
+        return data;
+    }
+
     static void setData(StepMath.Tracks t) {
         data = t;
     }
@@ -127,7 +131,7 @@ public final class StepTracker {
                 s.chain = newest.chain + 1;
                 s.rightLead = !newest.rightLead;
                 s.variant = StepMath.FRESH; // round 2, 3: later steps of a climb take the fresh 8-tick curve
-                s.ticks = 8.0;
+                s.ticks = StepMath.curveTicks(StepMath.FRESH);
                 if (d != null) s.track = d.chain();
             } else {
                 s.rightLead = leadFromWalk(p);
