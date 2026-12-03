@@ -129,19 +129,28 @@ public final class StepMath {
         }
     }
 
-    /** Rested (FRESH, SURGE): the crouch is track ticks 0-2, then the sheet's ticks 1..8 at track 3..10. 10 ticks. */
-    static final Table RESTED = new Table(new double[] {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10},
+    /** Ratio of the approved lengths (decisions.md:544) to the A0e ones: rested and tired 8/10 and 16/20. */
+    private static final double R = 0.8;
+
+    /** Rested (FRESH, SURGE): the A0e 10-tick table with every knot's tick x0.8 (knots at 0, 0.8 ... 8.0). 8 ticks. */
+    static final Table RESTED = new Table(scale(new double[] {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, R),
             new double[] {0.00, -0.07, -0.11, 0.07, 0.22, 0.31, 0.48, 0.69, 0.86, 0.97, 1.00});
-    /** Tired (SPENT, CRASH): sag in ticks 0-2, then the sheet's ticks 3, 6, 9, 13, 16 at track 5, 8, 11, 15, 18. 20 ticks. */
-    static final Table TIRED = new Table(new double[] {0, 1, 2, 5, 8, 11, 15, 18, 20},
+    /** Tired (SPENT, CRASH): the A0e 20-tick table with every knot's tick x0.8 (ends at 16). */
+    static final Table TIRED = new Table(scale(new double[] {0, 1, 2, 5, 8, 11, 15, 18, 20}, R),
             new double[] {0.00, -0.12, -0.19, -0.09, 0.22, 0.41, 0.85, 0.96, 1.00});
     /** Boots of the Traveller: no crouch, the sheet's ticks 0..5; the float is the 1.07 at tick 4. 5 ticks. */
     static final Table BOOTS_TABLE = new Table(new double[] {0, 1, 2, 3, 4, 5},
             new double[] {0.02, 0.38, 0.72, 0.98, 1.07, 1.00});
-    /** Worn: the mean of the rested and tired tables over the same share of their length, 14 ticks (sampled each tick). */
-    static final Table WORN_TABLE = mean(RESTED, TIRED, 14);
-    /** Stairs and half blocks: the rested table time-scaled to 5 ticks (the rise is half, so the heights are too). */
-    static final Table HALF_TABLE = scaled(RESTED, 5);
+    /** Worn: the mean of the rested and tired tables over the same share of their length, 12 ticks (sampled each tick). */
+    static final Table WORN_TABLE = mean(RESTED, TIRED, 12);
+    /** Stairs and half blocks: the rested table time-scaled to 4 ticks (the rise is half, so the heights are too). */
+    static final Table HALF_TABLE = scaled(RESTED, 4);
+
+    private static double[] scale(double[] x, double r) {
+        double[] o = new double[x.length];
+        for (int i = 0; i < x.length; i++) o[i] = x[i] * r;
+        return o;
+    }
 
     private static Table mean(Table a, Table b, int ticks) {
         double[] x = new double[ticks + 1], y = new double[ticks + 1];

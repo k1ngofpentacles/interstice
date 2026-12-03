@@ -112,6 +112,10 @@ CHAIN = [
 CHAIN_CAP = 5.5
 
 
+# A0f: new length / A0e length, per track (the keys below stay written in the A0e ticks).
+RATIO = {"fresh": 0.8, "spent": 0.8, "chain": 0.8}
+
+
 def clamp_key(name, key, report):
     v = key["v"]
     knee_lead, knee_trail = v[1], v[4]
@@ -140,6 +144,14 @@ def main():
     for name, tr in tracks.items():
         for k in tr["keys"]:
             clamp_key(name, k, report)
+        # A0f (decisions.md:544): the keys are in track ticks, so the shorter approved climbs rescale them by the length ratio
+        # (rested and chain 8/10, tired 16/20; boots stay 5). Done after the clamp so the angles are the approved ones.
+        r = RATIO.get(name, 1.0)
+        if r != 1.0:
+            for k in tr["keys"]:
+                k["t"] = round(k["t"] * r, 4)
+            tr["ticks"] = round(tr["ticks"] * r, 4)
+            tr["cap"] = round(tr["cap"] * r, 4)
         # swing report: degrees per tick between neighbouring keys (the brief asks for about 45 at most)
         for a, b in zip(tr["keys"], tr["keys"][1:]):
             for i, c in enumerate(CHANNELS):

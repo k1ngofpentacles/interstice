@@ -44,7 +44,7 @@ FALLBACK_BAND = "/castlelib band %s"
 # easing back; boots no hold). Computed here, not drawn: a walk of 0.215 blocks a tick (sprint 0.28) from tick 3, a step
 # firing when the body's front reaches a block face (z 3, 4, 5), the hold restarting on each step. The lens follows it at the old
 # distance (6 blocks to the side, 1.6 above the feet), looking at the waist. Constants mirror move/StepTiming.java.
-HOLD = {"rested": (5, 10, 1.0), "tired": (8, 20, 0.50)}   # hold end tick, length, factor the hold eases back to
+HOLD = {"rested": (4, 8, 1.0), "tired": (6, 16, 1.0)}   # A0f (decisions.md:544): hold end tick, length, factor the hold eases back to
 SCENE_TICKS = 72
 
 
