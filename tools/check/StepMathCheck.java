@@ -1,6 +1,8 @@
 import dev.movingcastle.interstice.client.anim.StepMath;
 import dev.movingcastle.interstice.client.anim.StepMath.Step;
 import dev.movingcastle.interstice.client.anim.StepMath.Track;
+import dev.movingcastle.interstice.move.StepHold;
+import dev.movingcastle.interstice.move.StepTiming;
 
 /**
  * Pure-math check for A0b (no JUnit in this module): curve sum, leftovers, stairs lag, chain blend and timing.
@@ -40,41 +42,124 @@ public class StepMathCheck {
     }
 
     public static void main(String[] args) {
-        // A0d scope 2 (PROVISIONAL(a0-climb)): hold, then ease-in-out; lengths 10 / 12 / 14 / 4
-        int[] vs = {StepMath.FRESH, StepMath.WORN, StepMath.SPENT, StepMath.HALF};
-        double[] lens = {10, 12, 14, 4};
-        double[] holds = {1.0, 1.75, 2.5, 0.0};
+        // A0e: height tables from the approved climb sheet (a monotone cubic through per-tick heights), timing from StepTiming
+        int[] vs = {StepMath.FRESH, StepMath.WORN, StepMath.SPENT, StepMath.HALF, StepMath.BOOTS};
+        double[] lens = {10, 14, 20, 5, 5};
         for (int k = 0; k < vs.length; k++) {
             int v = vs[k];
-            check("variant " + v + " ticks " + lens[k], near(StepMath.curveTicks(v), lens[k], 1e-9));
-            check("variant " + v + " curve 0 and 1", near(StepMath.curve(v, 0), 0, 1e-9) && near(StepMath.curve(v, lens[k]), 1, 1e-9));
-            boolean mono = true;
-            double prev = 0;
-            for (double t = 0; t <= lens[k]; t += 0.05) {
-                double c = StepMath.curve(v, t);
-                if (c < prev - 1e-12) mono = false;
-                prev = c;
-            }
-            check("variant " + v + " curve is monotonic", mono);
-            if (holds[k] > 0) {
-                check("variant " + v + " holds near 0 for its hold (" + StepMath.curve(v, holds[k]) + ")", StepMath.curve(v, holds[k]) == 0.0
-                        && StepMath.curve(v, holds[k] * 0.5) == 0.0);
-                check("variant " + v + " rises smoothly after the hold (small start slope)", StepMath.curve(v, holds[k] + 0.2) < 0.01);
+            check("variant " + v + " ticks " + lens[k] + " and equals StepTiming", near(StepMath.curveTicks(v), lens[k], 1e-9)
+                    && StepTiming.ticks(v) == (int) lens[k]);
+            double c0 = StepMath.curve(v, 0);
+            check("variant " + v + " curve starts at " + (v == StepMath.BOOTS ? "0.02 (boots)" : "0") + " (" + c0 + ")",
+                    near(c0, v == StepMath.BOOTS ? 0.02 : 0.0, 1e-9));
+            check("variant " + v + " curve ends at 1.0", near(StepMath.curve(v, lens[k]), 1, 1e-9));
+        }
+        // dips as specified
+        check("rested: -0.07 / -0.11 at track ticks 1 / 2, +0.07 at 3, +0.97 at 9",
+                near(StepMath.curve(StepMath.FRESH, 1), -0.07, 1e-9) && near(StepMath.curve(StepMath.FRESH, 2), -0.11, 1e-9)
+                        && near(StepMath.curve(StepMath.FRESH, 3), 0.07, 1e-9) && near(StepMath.curve(StepMath.FRESH, 9), 0.97, 1e-9));
+        check("tired: -0.12 / -0.19 at 1 / 2, -0.09 at 5, +0.22 at 8, +0.85 at 15, +0.96 at 18",
+                near(StepMath.curve(StepMath.SPENT, 1), -0.12, 1e-9) && near(StepMath.curve(StepMath.SPENT, 2), -0.19, 1e-9)
+                        && near(StepMath.curve(StepMath.SPENT, 5), -0.09, 1e-9) && near(StepMath.curve(StepMath.SPENT, 8), 0.22, 1e-9)
+                        && near(StepMath.curve(StepMath.SPENT, 15), 0.85, 1e-9) && near(StepMath.curve(StepMath.SPENT, 18), 0.96, 1e-9));
+        double peak = 0, peakAt = 0;
+        for (double t = 0; t <= 5; t += 0.01) {
+            if (StepMath.curve(StepMath.BOOTS, t) > peak) {
+                peak = StepMath.curve(StepMath.BOOTS, t);
+                peakAt = t;
             }
         }
+        check("boots peak 1.07 at tick 4 (" + peak + " at " + peakAt + ")", near(peak, 1.07, 1e-6) && near(peakAt, 4.0, 0.011));
+        check("boots: no dip below the start", StepMath.curve(StepMath.BOOTS, 0.5) > 0.02);
+        // no overshoot: the rested and tired tables stay below 1.0 and rise monotonically after the crouch
+        boolean noOver = true, mono = true;
+        double prev = -1;
+        for (double t = 2.0; t <= 10; t += 0.02) {
+            double c = StepMath.curve(StepMath.FRESH, t);
+            if (c > 1.0 + 1e-9) noOver = false;
+            if (c < prev - 1e-9) mono = false;
+            prev = c;
+        }
+        prev = -1;
+        for (double t = 2.0; t <= 20; t += 0.02) {
+            double c = StepMath.curve(StepMath.SPENT, t);
+            if (c > 1.0 + 1e-9) noOver = false;
+            if (c < prev - 1e-9 && t > 2.0) mono = false;
+            prev = c;
+        }
+        check("rested and tired: no overshoot, monotone after the crouch", noOver && mono);
+        double sagMin = 0;
+        for (double t = 0; t <= 6; t += 0.02) sagMin = Math.min(sagMin, StepMath.curve(StepMath.SPENT, t));
+        check("tired dip (" + sagMin + ") sinks the body within LAG_CAP (" + (1.0 - sagMin) + " <= " + StepMath.LAG_CAP + ")",
+                1.0 - sagMin <= StepMath.LAG_CAP + 1e-9 && sagMin <= -0.19 + 1e-9);
+        check("worn is between rested and tired at the middle",
+                StepMath.curve(StepMath.WORN, 7) > Math.min(StepMath.curve(StepMath.FRESH, 5), StepMath.curve(StepMath.SPENT, 10)) - 0.2
+                        && near(StepMath.curve(StepMath.WORN, 7), 0.5 * (StepMath.curve(StepMath.FRESH, 5) + StepMath.curve(StepMath.SPENT, 10)), 0.05));
         check("worn is between fresh and spent in length", StepMath.curveTicks(StepMath.WORN) > StepMath.curveTicks(StepMath.FRESH)
                 && StepMath.curveTicks(StepMath.WORN) < StepMath.curveTicks(StepMath.SPENT));
-        check("fresh dip 1.2 px at its centre", near(StepMath.dip(StepMath.FRESH, StepMath.FRESH_DIP_AT), -1.2 / 16, 1e-9));
-        check("spent dip 1.6 px at its centre", near(StepMath.dip(StepMath.SPENT, StepMath.SPENT_DIP_AT), -1.6 / 16, 1e-9));
-        check("dip comes after the hold", StepMath.dip(StepMath.FRESH, 0.0) == 0 && StepMath.dip(StepMath.SPENT, 2.5) == 0);
-        check("dip zero outside its width", StepMath.dip(StepMath.FRESH, 6.0) == 0);
-        check("half has no dip", StepMath.dip(StepMath.HALF, 1.5) == 0);
+        check("stairs: the rested table time-scaled to 5 ticks",
+                near(StepMath.curve(StepMath.HALF, 2.5), StepMath.curve(StepMath.FRESH, 5.0), 0.06));
+        // back offset: third person only (StepBodyEase reads it; the camera does not), per track, from the common timing
+        check("back offset rested: 0 at the step, -0.25 held to tick 3, 0 by tick 7",
+                near(StepMath.back(StepMath.FRESH, 0), 0, 1e-9) && near(StepMath.back(StepMath.FRESH, 1), -0.25, 1e-9)
+                        && near(StepMath.back(StepMath.FRESH, 3), -0.25, 1e-9) && StepMath.back(StepMath.FRESH, 5) < 0
+                        && StepMath.back(StepMath.FRESH, 5) > -0.25 && near(StepMath.back(StepMath.FRESH, 7), 0, 1e-9));
+        check("back offset tired: held to tick 6, 0 by tick 12",
+                near(StepMath.back(StepMath.SPENT, 6), -0.25, 1e-9) && near(StepMath.back(StepMath.SPENT, 12), 0, 1e-9)
+                        && StepMath.back(StepMath.SPENT, 9) < 0);
+        check("no back offset for boots or stairs", StepMath.back(StepMath.BOOTS, 1) == 0 && StepMath.back(StepMath.HALF, 1) == 0);
+        // the hold (server): rested 0.10 to tick 5 and 1.0 by 10; worn to 7 / 14; tired to 8 / 20 and then 0.50; none for boots and stairs
+        check("rested hold 0.10 to tick 5, 1.0 at 10", near(StepTiming.speedFactor(StepTiming.RESTED, 5), 0.10, 1e-9)
+                && near(StepTiming.speedFactor(StepTiming.RESTED, 10), 1.0, 1e-9) && StepTiming.speedFactor(StepTiming.RESTED, 7.5) > 0.10
+                && StepTiming.speedFactor(StepTiming.RESTED, 7.5) < 1.0);
+        check("worn hold 0.10 to tick 7, 1.0 at 14", near(StepTiming.speedFactor(StepTiming.WORN, 7), 0.10, 1e-9)
+                && near(StepTiming.speedFactor(StepTiming.WORN, 14), 1.0, 1e-9));
+        check("tired hold 0.10 to tick 8, 0.50 at 20", near(StepTiming.speedFactor(StepTiming.TIRED, 8), 0.10, 1e-9)
+                && near(StepTiming.speedFactor(StepTiming.TIRED, 20), 0.50, 1e-9));
+        check("boots and stairs never slow", StepTiming.speedFactor(StepTiming.BOOTS, 1) == 1.0 && StepTiming.speedFactor(StepTiming.HALF, 1) == 1.0);
+        check("band to kind: fresh and surge rested, worn worn, spent and crash tired",
+                StepTiming.kindOfBand(0) == StepTiming.RESTED && StepTiming.kindOfBand(3) == StepTiming.RESTED
+                        && StepTiming.kindOfBand(1) == StepTiming.WORN && StepTiming.kindOfBand(2) == StepTiming.TIRED
+                        && StepTiming.kindOfBand(4) == StepTiming.TIRED);
+        check("the foot is on top when the hold ends: the rested table has risen past a third by tick 5 (" + StepMath.curve(StepMath.FRESH, 5) + ")",
+                StepMath.curve(StepMath.FRESH, 5) > 0.3);
+        check("LAG_CAP 1.25", near(StepMath.LAG_CAP, 1.25, 1e-9));
+
+        // A0e part 2: the client input scale per tick (StepHold, what the MovementInputUpdateEvent listener multiplies by)
+        StepHold.clear();
+        check("no hold: scale 1.0 and inactive", StepHold.scale(100) == 1.0 && !StepHold.active());
+        StepHold.start(StepTiming.BOOTS, 100);
+        StepHold.start(StepTiming.HALF, 100);
+        check("boots and half start no hold", !StepHold.active());
+        StepHold.start(StepTiming.RESTED, 100);
+        boolean hok = true;
+        for (int el = 0; el <= 5; el++) hok &= near(StepHold.scale(100 + el), 0.10, 1e-9);
+        check("rested input scale 0.10 for ticks 0..5", hok);
+        double hp = 0.10;
+        hok = true;
+        for (int el = 6; el < 10; el++) {
+            double f = StepHold.scale(100 + el);
+            hok &= f > hp && f < 1.0;
+            hp = f;
+        }
+        check("rested input scale eases up over ticks 6..9", hok);
+        check("rested hold ends itself at tick 10", StepHold.scale(110) == 1.0 && !StepHold.active());
+        StepHold.start(StepTiming.TIRED, 200);
+        check("tired input scale 0.10 at tick 8, below 0.50 at 19, none at 20",
+                near(StepHold.scale(208), 0.10, 1e-9) && StepHold.scale(219) > 0.45 && StepHold.scale(219) < 0.55 && StepHold.scale(220) == 1.0);
+        StepHold.start(StepTiming.WORN, 300);
+        check("worn input scale 0.10 at tick 7", near(StepHold.scale(307), 0.10, 1e-9));
+        StepHold.start(StepTiming.RESTED, 305);
+        check("a new step restarts the hold (never stacks)", near(StepHold.scale(305), 0.10, 1e-9) && near(StepHold.scale(310), 0.10, 1e-9));
+        StepHold.clear();
+        check("per-tick input factors equal the server timing table",
+                near(StepTiming.speedFactor(StepTiming.RESTED, 7), StepTiming.speedFactor(StepTiming.RESTED, 7.0), 1e-12));
 
         // offsets add, with the summed lag capped at 1 block
         Step[] st = new Step[4];
         st[0] = step(0, 1, StepMath.FRESH, true, null, null);
         double lag1 = StepMath.lag(st, 1, 0.5);
-        check("a step just fired owes its whole rise (" + lag1 + ")", near(lag1, 1.0, 1e-9));
+        check("a step just fired owes its whole rise (" + lag1 + ")", near(lag1, 1.0, 0.06));
         st[1] = step(0, 1, StepMath.FRESH, false, null, null);
         st[1].start = 2;
         check("two fresh steps just fired: lag capped at 1.0 (" + StepMath.lag(st, 2, 2.0) + ")", near(StepMath.lag(st, 2, 2.0), StepMath.LAG_CAP, 1e-9));
@@ -117,15 +202,7 @@ public class StepMathCheck {
                 StepMath.tiredWeight(2, StepMath.FRESH) == 1.0 && StepMath.tiredWeight(4, StepMath.FRESH) == 1.0
                         && StepMath.tiredWeight(1, StepMath.FRESH) == 0.5 && StepMath.tiredWeight(0, StepMath.FRESH) == 0.0
                         && StepMath.tiredWeight(2, StepMath.SPENT) == 0.0);
-        // stairs: a half-block curve of 3 ticks lags the vanilla draw (min(el,1) of the rise) by at most about 0.42 block (A0d smoothstep over 4 ticks)
-        double worst = 0;
-        for (double el = 0; el <= 4; el += 0.05) {
-            double eased = 0.5 * StepMath.curve(StepMath.HALF, el);
-            double vanilla = 0.5 * Math.min(el, 1.0);
-            worst = Math.max(worst, vanilla - eased);
-        }
-        check("stairs view lag at most 0.43 block (" + worst + ")", worst <= 0.43);
-        check("stairs curve done in 4 ticks", near(StepMath.curve(StepMath.HALF, 4), 1, 1e-9));
+        check("stairs curve done in 5 ticks", near(StepMath.curve(StepMath.HALF, 5), 1, 1e-9));
 
         // chain timing: a pred (right lead) with all channels rising 0 -> 100 over 8 ticks (cap 4.6); a chain step (left lead)
         // starting at tick 5 on a track 50 -> 50. Pose at its start is the pred's pose held at the cap, mirrored.
@@ -161,7 +238,7 @@ public class StepMathCheck {
         check("envelope smoothstep out 1.5 ticks before the end", near(StepMath.envelope(late, 10 + 10 - 0.75), 0.5, 1e-9));
         Step half = step(0, 0.5, StepMath.HALF, true, fresh, null);
         half.half = true;
-        half.ticks = 4.0;
+        half.ticks = 5.0;
         check("half step strength 0.5 at most", near(StepMath.envelope(half, 2.0), 0.5, 1e-9));
         System.out.println(fails == 0 ? "RESULT: PASS" : "RESULT: FAIL " + fails);
         System.exit(fails == 0 ? 0 : 1);

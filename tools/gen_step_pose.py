@@ -39,41 +39,58 @@ def row(t, lead, trail, arm_lead, arm_trail, lean, neck=None):
                         arm_lead[0], arm_lead[1], arm_trail[0], arm_trail[1], lean, n])
 
 
-# ---- fresh single step (sheet.py build_keys: 1 Contact .. 6 Settle), lead frame as drawn (right lead)
-# A0d scope 2 (user, 2026-12-03, "it should read as climbing, not just instantly magically stepping up", and choppy from a
-# distance): the track is 10 ticks (the sheet's times x 1.25), the lift peak is no earlier than tick 2.6 and no channel swings more
-# than about 48 degrees a tick (the printed swing report checks it); the mod samples between keys on a Catmull-Rom curve.
-# The climb is sold by the lead knee high to the step (hip 112, knee 85-102), a push-off of the trail leg (hip extended to its
-# limit and the ankle plantar at the lift keys), the torso leaning in (lean 22 at the reach) and the arms helping (the lead arm
-# reaching forward, the trail arm swinging back).
-FRESH = [
-    row(0.0, (37.7, 53.2, 7.5), (-10.1, 19.1, 7.2), (-18, 10), (18, 18), 4),
-    row(2.6, (112, 102, 0), (-30, 32, -28), (-43, 12), (35, 40), 14),
-    row(3.3, (113.9, 84.7, -29.3), (-48, 62, -34), (-52, 14), (37, 40), 22),
-    row(5.75, (37.5, 104.9, 28.0), (72, 90, 6), (-4, 22), (12, 31), 12),
-    row(7.75, (-18.9, 28.4, -0.7), (30.5, 16.6, -9.9), (24, 20), (-20, 24), 6),
-    row(10.0, (-10.1, 19.1, 7.2), (15.0, 0.1, -22.9), (19, 18), (-17, 10), 3),
-]
-# push key times: the pose a following step blends from (it never plays reach and settle in a chain)
-FRESH_CAP = 5.75
+# ---- A0e (user, 2026-12-03): the three climbs of tools/concept-art/out/interstice-climb (gen/climb_sheet.py; its read-out
+# is the source of every number below: legs as printed by S.joint_row, arms as the sheet's segment angles, head as given).
+# srow() maps a sheet key to channels the way the earlier consult did: shoulder = upper-arm angle minus the waist lean, elbow =
+# forearm minus upper-arm angle, neck = the sheet's head (default -0.7 x lean). The near arm (armR) is the lead side's.
+def srow(t, lead, trail, arm_near, arm_far, lean, head=None):
+    return row(t, lead, trail, (arm_near[0] - lean, arm_near[1] - arm_near[0]), (arm_far[0] - lean, arm_far[1] - arm_far[0]),
+               lean, head)
 
-# ---- spent band (sheet.py build_spent: Plant, Push, Settle on 11 ticks). The sheet's spent panel has no contact or drive
-# key: they are the fresh ones stretched by 11/8 (the look worker's text: "slower to start").
-# A0d (user, 2026-12-03, "make the tired step more visible"): 13 ticks, a deeper crouch on the plant (knees 138 / 76, was
-# 126 / 60), a lower and later lead-leg lift with the toe down (hip 88 at tick 2.2, was 112 at 1.5; ankle -24, was 0),
-# waist lean 24-30 through the climb, the head hanging forward (neck +9..+13, was -0.7 x lean), and a settle that
-# overshoots upright and catches: waist 14 -> 4 (sway back, tick 11) -> 12 (forward, tick 12) -> 9 (rest, tick 13).
-SPENT = [
-    row(0.0, FRESH[0]["v"][0:3], FRESH[0]["v"][3:6], FRESH[0]["v"][6:8], FRESH[0]["v"][8:10], 8, 3),
-    row(3.0, (88.0, 98.0, -24.0), (-26.0, 34.0, -30.0), (-36, 14), (30, 40), 24, 9),
-    row(5.4, (130.0, 138.0, -4.0), (-46.0, 76.0, -12.0), (-64.6, 116.1), (4, 30), 30, 13),
-    row(8.4, (2.0, 100.0, 24.0), (20.0, 96.0, 8.0), (-26.3, 0.0), (-10, 28), 28, 13),
-    row(11.2, (-5.8, 24.0, 11.9), (13.8, 0.1, -19.8), (3, 18), (-17, 14), 14, 10),
-    row(12.2, (-5.8, 30.0, 11.9), (13.8, 0.1, -19.8), (3, 18), (-17, 14), 4, 5),
-    row(13.2, (-5.8, 36.0, 11.9), (13.8, 6.0, -19.8), (3, 18), (-17, 14), 12, 10),
-    row(14.0, (-5.8, 24.0, 11.9), (13.8, 0.1, -19.8), (3, 18), (-17, 14), 9, 8),
+
+# the walking pose at contact (the stride the climb starts from), as the earlier fresh key 0
+WALK = ((37.7, 53.2, 7.5), (-10.1, 19.1, 7.2), (-18, 10), (18, 18))
+
+# Rested (FRESH, SURGE): 10 ticks = the sheet's crouch (track 0-2) + its ticks 0,1,2,3,5,8 at track 2,3,4,5,7,10.
+FRESH = [
+    row(0.0, WALK[0], WALK[1], WALK[2], WALK[3], 4),
+    srow(2.0, (45, 42, -3), (11, 79, 28), (-20, -8), (25, 48), 12),
+    srow(3.0, (118, 118, 15), (-12, 0, -33), (-30, -14), (38, 70), 16),
+    srow(4.0, (130, 52, 18), (-12, 18, -25), (-36, -18), (48, 84), 20),
+    srow(5.0, (127, 78, -49), (-8, 37, -25), (-38, -20), (55, 92), 25),
+    srow(7.0, (78, 98, 20), (-10, 35, -15), (6, 30), (20, 50), 16),
+    srow(10.0, (-10, 19, 7), (15, 0, -23), (22, 40), (-14, -4), 3),
 ]
-SPENT_CAP = 8.4
+# push key: the pose a following step blends from (it never plays the settle in a chain): the sheet's "Rise" (tick 5)
+FRESH_CAP = 7.0
+
+# Tired (SPENT, CRASH): 20 ticks = the sag (track 0-2) + the sheet's ticks 3,6,9,13,16 at track 5,8,11,15,18, and the
+# standing settle at 20. Lead-side hand to the knee from "Toe scuff" (5) to "Heave" (11), arms out at "Catch" (15); the head
+# hangs (neck positive) and comes up last. The knee-hand arm values are the sheet's solved ones (shoulder clamps are printed).
+SPENT = [
+    row(0.0, WALK[0], WALK[1], WALK[2], WALK[3], 8, 3),
+    srow(2.0, (59, 69, 10), (14, 98, 28), (8, 14), (2, 10), 22, 18),
+    srow(5.0, (86, 86, -30), (13, 75, 28), (30.1, 30.1), (-6, 4), 26, 20),
+    srow(8.0, (138, 78, -60), (-10, 25, -25), (-74.9, 68.8), (-24, -6), 32, 14),
+    srow(11.0, (126, 128, 3), (-8, 32, -20), (-49.9, 72.1), (-30, -10), 34, 10),
+    srow(15.0, (-8, 70, 28), (53, 57, 4), (42, 66), (58, 84), 30, 2),
+    srow(18.0, (8, 50, 28), (25, 40, 15), (5, 12), (0, 8), 12, 14),
+    row(20.0, (-5.8, 24.0, 11.9), (13.8, 0.1, -19.8), (3, 18), (-17, 14), 9, 8),
+]
+SPENT_CAP = 11.0
+
+# Boots of the Traveller (any band): 5 ticks = the sheet's ticks 0..5 as drawn: upright body (lean 2-8), ordinary arm swing,
+# toe-first touch at "Toe down" (the lead boot's sole is pitched toes-down in the world by 14 degrees; against the steeply
+# back-leaning shin that reads as +19 dorsiflexion), both feet off the ground at "Float". Push key: "Over" (tick 3).
+BOOTS = [
+    srow(0.0, (25, 70, 5), (-21, 0, -15), (-14, -4), (20, 40), 4),
+    srow(1.0, (140, 101, -45), (-42, 54, -16), (-24, -8), (30, 58), 8),
+    srow(2.0, (73, 106, 19), (-22, 78, -16), (-10, 6), (18, 44), 8),
+    srow(3.0, (14, 33, 19), (48, 86, -6), (12, 34), (-4, 14), 5),
+    srow(4.0, (-20, 10, -22), (36, 28, 6), (20, 42), (-16, -2), 2),
+    srow(5.0, (-10, 19, 7), (15, 0, -23), (22, 40), (-14, -4), 3),
+]
+BOOTS_CAP = 3.0
 
 # A0d: later steps of a tired climb play the fresh chain keys (approved height rule); this offset is added to them (and to a
 # worn first step) in the lead frame, scaled by the pose envelope and by the band: spent or crash 1, worn 0.5.
@@ -116,8 +133,9 @@ def main():
     report = []
     tracks = {
         "fresh": dict(ticks=10.0, cap=FRESH_CAP, keys=FRESH),
-        "spent": dict(ticks=14.0, cap=SPENT_CAP, keys=SPENT),
+        "spent": dict(ticks=20.0, cap=SPENT_CAP, keys=SPENT),
         "chain": dict(ticks=10.0, cap=CHAIN_CAP, keys=CHAIN),
+        "boots": dict(ticks=5.0, cap=BOOTS_CAP, keys=BOOTS),
     }
     for name, tr in tracks.items():
         for k in tr["keys"]:

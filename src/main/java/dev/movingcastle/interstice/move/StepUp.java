@@ -33,6 +33,13 @@ public final class StepUp {
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, e -> applyIfServer(e.getEntity()));
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerRespawnEvent.class, e -> applyIfServer(e.getEntity()));
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, e -> applyIfServer(e.getEntity()));
+        // A0e: keep the total at the configured height when the host's boots add or drop their step bonus
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent.class, e -> {
+            if (e.getSlot() == net.minecraft.world.entity.EquipmentSlot.FEET && e.getEntity() instanceof ServerPlayer p) tickCheck(p);
+        });
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post.class, e -> {
+            if (e.getEntity() instanceof ServerPlayer p) tickCheck(p);
+        });
         modBus.addListener(ModConfigEvent.Reloading.class, e -> {
             if (e.getConfig().getSpec() == StepUpConfig.SPEC) reapplyAll();
         });
@@ -52,7 +59,26 @@ public final class StepUp {
             step.removeModifier(MODIFIER_ID);
             return;
         }
+        // A0e: while the host's Boots of the Traveller modifier (+0.5) is present, ours shrinks by that much so the total
+        // stays the configured height (1.0, not 1.5 or 1.1); it returns to the full amount when the host's goes.
+        AttributeModifier host = step.getModifier(StepSlow.TRAVELLER_STEP);
+        if (host != null && host.operation() == AttributeModifier.Operation.ADD_VALUE) amount -= host.amount();
+        AttributeModifier old = step.getModifier(MODIFIER_ID);
+        if (old != null && Math.abs(old.amount() - amount) < 1.0E-9) return;
         step.addOrUpdateTransientModifier(new AttributeModifier(MODIFIER_ID, amount, AttributeModifier.Operation.ADD_VALUE));
+    }
+
+    /** The server-player tick check: one modifier lookup and a compare; rewrites only when the host's boots modifier came or went. */
+    private static void tickCheck(ServerPlayer p) {
+        AttributeInstance step = p.getAttribute(Attributes.STEP_HEIGHT);
+        if (step == null || !StepUpConfig.ENABLED.get() || StepUpConfig.HEIGHT.get() - VANILLA_STEP_HEIGHT <= 1.0E-6) return;
+        AttributeModifier ours = step.getModifier(MODIFIER_ID);
+        AttributeModifier host = step.getModifier(StepSlow.TRAVELLER_STEP);
+        if (ours == null) {
+            apply(p);
+        } else if (Math.abs(ours.amount() - (StepUpConfig.HEIGHT.get() - VANILLA_STEP_HEIGHT - (host == null ? 0.0 : host.amount()))) > 1.0E-9) {
+            apply(p);
+        }
     }
 
     public static void remove(Player player) {

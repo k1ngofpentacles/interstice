@@ -1,5 +1,7 @@
 package dev.movingcastle.interstice.client.anim;
 
+import dev.movingcastle.interstice.move.StepTiming;
+
 /**
  * A0b step-up maths with no game classes (so a plain {@code main} can check it, see {@code tools/check/StepMathCheck}):
  * the height curves and plant dips of the approved look (docs/consults/interstice-a0-step-up/gen/sheet.py: p_fresh, p_spent,
@@ -11,9 +13,11 @@ public final class StepMath {
     public static final int SPENT = 2;
     public static final int HALF = 3;
 
+    public static final int BOOTS = 4;
+
     /** PROVISIONAL(a0-stairs, a0-climb): the half-block (stairs, slabs) step: curve ticks, pose ticks, pose strength. */
-    public static final double HALF_CURVE_TICKS = 4.0; // PROVISIONAL(a0-climb) (was 3, ease-out)
-    public static final double HALF_POSE_TICKS = 4.0;
+    public static final double HALF_CURVE_TICKS = StepTiming.ticks(StepTiming.HALF);
+    public static final double HALF_POSE_TICKS = HALF_CURVE_TICKS;
     public static final double HALF_POSE_STRENGTH = 0.5;
 
     /** Ticks a chained step takes to leave the previous step's pose (the drive key time of the sheets). */
@@ -37,6 +41,8 @@ public final class StepMath {
         public int variant;
         public double ticks;
         public boolean rightLead;
+        /** Boots only: the tick-2 ring has been spawned. */
+        public boolean ring;
         public int chain;
         /** The step this one followed while it was still running (null when it started alone, or when that one ended). */
         public Step pred;
@@ -62,63 +68,126 @@ public final class StepMath {
         return k * k;
     }
 
+    // ------------------------------------------------------------------ height tables (the approved sheet)
+    /** PROVISIONAL(a0-climb): the most the summed lag of chained steps may sink the body below the hitbox (blocks); the tired sag is 1.19. */
+    public static final double LAG_CAP = 1.25;
+    /** How far above the hitbox the summed boots float may lift the body (blocks). */
+    public static final double FLOAT_CAP = 0.25;
+
     /**
-     * PROVISIONAL(a0-climb): the climb reads as a climb, not a pop (user, 2026-12-03). Each variant's height curve holds near 0
-     * for {@code HOLD} ticks (the body gathers), then rises on a smootherstep to the full rise at {@code ticks}. Worn is halfway
-     * between fresh and spent. The half-block step (stairs, slabs) rises on a smoothstep with no hold.
+     * A table of heights (blocks above the start, a one-block step) at ticks, sampled with a monotone cubic
+     * (Fritsch-Carlson): no overshoot except where the table itself overshoots (the boots float 1.07, the crouch below 0).
      */
-    public static final double FRESH_TICKS = 10.0, WORN_TICKS = 12.0, SPENT_TICKS = 14.0;
-    public static final double FRESH_HOLD = 1.0, WORN_HOLD = 1.75, SPENT_HOLD = 2.5;
-    /** PROVISIONAL(a0-climb): the most the summed lag of chained steps may sink the body below the hitbox (blocks). */
-    public static final double LAG_CAP = 1.0;
-    /** PROVISIONAL(a0-climb): plant dip centre and half width in ticks (after the hold), by variant. */
-    public static final double FRESH_DIP_AT = 3.2, FRESH_DIP_W = 1.4, SPENT_DIP_AT = 5.4, SPENT_DIP_W = 2.0;
+    public static final class Table {
+        final double[] x, y, m;
+
+        public Table(double[] x, double[] y) {
+            this.x = x;
+            this.y = y;
+            int n = x.length;
+            double[] d = new double[n - 1];
+            for (int k = 0; k < n - 1; k++) d[k] = (y[k + 1] - y[k]) / (x[k + 1] - x[k]);
+            m = new double[n];
+            m[0] = d[0];
+            m[n - 1] = d[n - 2];
+            for (int k = 1; k < n - 1; k++) m[k] = d[k - 1] * d[k] <= 0.0 ? 0.0 : 0.5 * (d[k - 1] + d[k]);
+            for (int k = 0; k < n - 1; k++) {
+                if (d[k] == 0.0) {
+                    m[k] = 0.0;
+                    m[k + 1] = 0.0;
+                    continue;
+                }
+                double a = m[k] / d[k], b = m[k + 1] / d[k];
+                if (a < 0.0) m[k] = 0.0;
+                if (b < 0.0) m[k + 1] = 0.0;
+                a = Math.max(a, 0.0);
+                b = Math.max(b, 0.0);
+                double s = a * a + b * b;
+                if (s > 9.0) {
+                    double tau = 3.0 / Math.sqrt(s);
+                    m[k] = tau * a * d[k];
+                    m[k + 1] = tau * b * d[k];
+                }
+            }
+        }
+
+        public double at(double t) {
+            int n = x.length;
+            if (t <= x[0]) return y[0];
+            if (t >= x[n - 1]) return y[n - 1];
+            int i = 1;
+            while (x[i] < t) i++;
+            double h = x[i] - x[i - 1];
+            double u = (t - x[i - 1]) / h;
+            double u2 = u * u, u3 = u2 * u;
+            return (2 * u3 - 3 * u2 + 1) * y[i - 1] + (u3 - 2 * u2 + u) * h * m[i - 1]
+                    + (-2 * u3 + 3 * u2) * y[i] + (u3 - u2) * h * m[i];
+        }
+
+        public double lengthTicks() {
+            return x[x.length - 1];
+        }
+    }
+
+    /** Rested (FRESH, SURGE): the crouch is track ticks 0-2, then the sheet's ticks 1..8 at track 3..10. 10 ticks. */
+    static final Table RESTED = new Table(new double[] {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10},
+            new double[] {0.00, -0.07, -0.11, 0.07, 0.22, 0.31, 0.48, 0.69, 0.86, 0.97, 1.00});
+    /** Tired (SPENT, CRASH): sag in ticks 0-2, then the sheet's ticks 3, 6, 9, 13, 16 at track 5, 8, 11, 15, 18. 20 ticks. */
+    static final Table TIRED = new Table(new double[] {0, 1, 2, 5, 8, 11, 15, 18, 20},
+            new double[] {0.00, -0.12, -0.19, -0.09, 0.22, 0.41, 0.85, 0.96, 1.00});
+    /** Boots of the Traveller: no crouch, the sheet's ticks 0..5; the float is the 1.07 at tick 4. 5 ticks. */
+    static final Table BOOTS_TABLE = new Table(new double[] {0, 1, 2, 3, 4, 5},
+            new double[] {0.02, 0.38, 0.72, 0.98, 1.07, 1.00});
+    /** Worn: the mean of the rested and tired tables over the same share of their length, 14 ticks (sampled each tick). */
+    static final Table WORN_TABLE = mean(RESTED, TIRED, 14);
+    /** Stairs and half blocks: the rested table time-scaled to 5 ticks (the rise is half, so the heights are too). */
+    static final Table HALF_TABLE = scaled(RESTED, 5);
+
+    private static Table mean(Table a, Table b, int ticks) {
+        double[] x = new double[ticks + 1], y = new double[ticks + 1];
+        for (int i = 0; i <= ticks; i++) {
+            double u = (double) i / ticks;
+            x[i] = i;
+            y[i] = 0.5 * (a.at(u * a.lengthTicks()) + b.at(u * b.lengthTicks()));
+        }
+        return new Table(x, y);
+    }
+
+    private static Table scaled(Table a, int ticks) {
+        double[] x = new double[ticks + 1], y = new double[ticks + 1];
+        for (int i = 0; i <= ticks; i++) {
+            x[i] = i;
+            y[i] = a.at((double) i / ticks * a.lengthTicks());
+        }
+        return new Table(x, y);
+    }
+
+    static Table table(int variant) {
+        return switch (variant) {
+            case SPENT -> TIRED;
+            case WORN -> WORN_TABLE;
+            case HALF -> HALF_TABLE;
+            case BOOTS -> BOOTS_TABLE;
+            default -> RESTED;
+        };
+    }
 
     /** Ticks the height curve of a variant takes (and the length of the step's pose and slow). */
     public static double curveTicks(int variant) {
-        return switch (variant) {
-            case SPENT -> SPENT_TICKS;
-            case WORN -> WORN_TICKS;
-            case HALF -> HALF_CURVE_TICKS;
-            default -> FRESH_TICKS;
-        };
+        return StepTiming.ticks(variant);
     }
 
-    /** Ticks the curve holds near 0 before it rises. */
-    public static double holdTicks(int variant) {
-        return switch (variant) {
-            case SPENT -> SPENT_HOLD;
-            case WORN -> WORN_HOLD;
-            case HALF -> 0.0;
-            default -> FRESH_HOLD;
-        };
-    }
-
-    static double smootherstep(double u) {
-        u = Math.min(Math.max(u, 0.0), 1.0);
-        return u * u * u * (u * (u * 6 - 15) + 10);
-    }
-
-    /** Share (0..1) of the rise the eased body has shown after {@code t} ticks: a hold, then an ease-in-out. */
+    /** Share of the rise the eased body has shown after {@code t} ticks: below 0 in the crouch, above 1 in the boots' float. */
     public static double curve(int variant, double t) {
-        double hold = holdTicks(variant);
-        double u = (t - hold) / (curveTicks(variant) - hold);
-        return variant == HALF ? smoothstep(u) : smootherstep(u);
+        return table(variant).at(t);
     }
 
-    /** The plant dip in blocks (<= 0): 1.2 px fresh, 1.6 px spent, halfway worn, none for a half step. */
-    public static double dip(int variant, double t) {
-        double fresh = -bump(t, FRESH_DIP_AT, FRESH_DIP_W) * 1.2 / 16.0;
-        double spent = -bump(t, SPENT_DIP_AT, SPENT_DIP_W) * 1.6 / 16.0;
-        return switch (variant) {
-            case SPENT -> spent;
-            case WORN -> 0.5 * (fresh + spent);
-            case HALF -> 0.0;
-            default -> fresh;
-        };
+    /** Back offset (blocks, <= 0) of a variant {@code t} ticks after its step, from the common timing. */
+    public static double back(int variant, double t) {
+        return StepTiming.back(variant, t);
     }
 
-    /** What the eased body still owes the hitbox: sum of rise * (1 - curve) over the steps (offsets add). */
+    /** What the eased body still owes the hitbox: sum of rise * (1 - curve) over the steps (offsets add); below 0 in a float. */
     public static double lag(Step[] steps, int n, double now) {
         double sum = 0.0;
         for (int i = 0; i < n; i++) {
@@ -126,17 +195,18 @@ public final class StepMath {
             double el = Math.max(0.0, now - s.start);
             if (el < s.ticks) sum += s.rise * (1.0 - curve(s.variant, el));
         }
-        return Math.min(sum, LAG_CAP);
+        return Math.max(-FLOAT_CAP, Math.min(sum, LAG_CAP));
     }
 
-    public static double dips(Step[] steps, int n, double now) {
-        double sum = 0.0;
+    /** The most backward offset of the running steps (they do not add: the body is never more than a quarter block back). */
+    public static double backs(Step[] steps, int n, double now) {
+        double low = 0.0;
         for (int i = 0; i < n; i++) {
             Step s = steps[i];
             double el = Math.max(0.0, now - s.start);
-            if (el < s.ticks) sum += dip(s.variant, el);
+            if (el < s.ticks) low = Math.min(low, back(s.variant, el));
         }
-        return sum;
+        return low;
     }
 
     // ------------------------------------------------------------------ keyed pose tracks
@@ -191,7 +261,7 @@ public final class StepMath {
     }
 
     /** The three tracks of the data file. */
-    public record Tracks(Track fresh, Track spent, Track chain, double[] tired) {
+    public record Tracks(Track fresh, Track spent, Track chain, Track boots, double[] tired) {
         public Tracks {
             if (tired == null || tired.length != CHANNELS) tired = new double[CHANNELS];
         }
@@ -202,7 +272,7 @@ public final class StepMath {
      * climb already plays the spent track, so it takes no overlay ({@code variant == SPENT}).
      */
     public static double tiredWeight(int band, int variant) {
-        if (variant == SPENT) return 0.0;
+        if (variant == SPENT || variant == BOOTS) return 0.0;
         return switch (band) {
             case 2, 4 -> 1.0; // BodyBand.SPENT, CRASH
             case 1 -> 0.5; // BodyBand.WORN

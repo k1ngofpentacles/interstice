@@ -1,5 +1,6 @@
 package dev.movingcastle.interstice.client.anim;
 
+import net.minecraft.util.Mth;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -23,14 +24,19 @@ public final class StepBodyEase {
     }
 
     private static void pre(RenderPlayerEvent.Pre e) {
-        double off = StepTracker.offset(e.getEntity(), e.getPartialTick(), true);
-        // Past the array, depth still counts (nothing pushed) so Post stays paired with its Pre.
-        boolean push = off < 0.0 && depth < PUSHED.length;
+        double off = StepTracker.offset(e.getEntity(), e.getPartialTick());
+        double back = StepTracker.backOffset(e.getEntity(), e.getPartialTick());
+        // Both ways: below the hitbox in the crouch, above it in the boots' float. Past the array, depth still counts
+        // (nothing pushed) so Post stays paired with its Pre.
+        boolean push = (off != 0.0 || back != 0.0) && depth < PUSHED.length;
         if (depth < PUSHED.length) PUSHED[depth] = push;
         depth++;
         if (push) {
+            // The pose stack at Pre is in world axes at the entity (the renderer rotates to the body later), so the
+            // facing-relative back offset is a world translate along the body's forward (-sin, cos) of its yaw.
+            double yaw = Math.toRadians(Mth.rotLerp(e.getPartialTick(), e.getEntity().yBodyRotO, e.getEntity().yBodyRot));
             e.getPoseStack().pushPose();
-            e.getPoseStack().translate(0.0, off, 0.0);
+            e.getPoseStack().translate(-Math.sin(yaw) * back, off, Math.cos(yaw) * back);
         }
     }
 

@@ -47,7 +47,7 @@ public final class StepPose implements PoseModifier, ResourceManagerReloadListen
             JsonObject root = JsonParser.parseReader(r).getAsJsonObject();
             JsonObject tracks = root.getAsJsonObject("tracks");
             return new StepMath.Tracks(track(tracks.getAsJsonObject("fresh")), track(tracks.getAsJsonObject("spent")),
-                    track(tracks.getAsJsonObject("chain")), overlay(root.getAsJsonArray("tired_overlay")));
+                    track(tracks.getAsJsonObject("chain")), track(tracks.getAsJsonObject("boots")), overlay(root.getAsJsonArray("tired_overlay")));
         } catch (Exception ex) {
             LOGGER.warn("[interstice] step-up pose keys not loaded: {}", ex.toString());
             return null;

@@ -4,10 +4,14 @@ import dev.movingcastle.castlelib.client.rig.PoseStates;
 import dev.movingcastle.castlelib.physiology.BodyBand;
 import dev.movingcastle.interstice.Interstice;
 import dev.movingcastle.interstice.client.anim.StepMath.Step;
+import dev.movingcastle.interstice.move.StepHold;
+import dev.movingcastle.interstice.move.StepUpConfig;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -56,7 +60,16 @@ public final class StepTracker {
         NeoForge.EVENT_BUS.addListener(EntityLeaveLevelEvent.class, e -> {
             if (e.getLevel().isClientSide) TRACKS.remove(e.getEntity().getId());
         });
+        // the local player's forward and strafe impulse, scaled while a hold runs (Input.forwardImpulse / leftImpulse)
+        NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, e -> {
+            if (!StepHold.active()) return;
+            double f = StepHold.scale(e.getEntity().level().getGameTime());
+            if (f >= 1.0) return;
+            e.getInput().forwardImpulse *= (float) f;
+            e.getInput().leftImpulse *= (float) f;
+        });
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> {
+            StepHold.clear();
             TRACKS.clear();
             syncLogged = false;
         });
@@ -85,7 +98,16 @@ public final class StepTracker {
         Track t = TRACKS.computeIfAbsent(p.getId(), k -> new Track());
         double y = p.lerpTargetY();
         long now = p.level().getGameTime();
-        if (t.n > 0) prune(t, now);
+        if (t.n > 0) {
+            prune(t, now);
+            for (int i = 0; i < t.n; i++) {
+                Step s = t.steps[i];
+                if (s.variant == StepMath.BOOTS && !s.ring && now - s.start >= 2) {
+                    s.ring = true;
+                    bootsRing(p);
+                }
+            }
+        }
         if (t.seen && !p.isPassenger() && !p.isFallFlying() && !p.getAbilities().flying && p.onGround()) {
             double rise = y - t.lastY;
             if (rise > HALF_MIN && rise <= 1.0 + 1.0E-3) fire(p, t, rise, rise <= FULL_MIN, now);
@@ -125,28 +147,67 @@ public final class StepTracker {
             s.rightLead = newest != null ? newest.rightLead : leadFromWalk(p);
             if (d != null) s.track = d.fresh();
         } else {
+            // A0e: the variant is the band's (or the boots'), for a lone step and for every step of a chain; a chained
+            // step runs its band's height table with the chain pose keys retimed to its length.
+            boolean boots = hasTravellerStep(p);
+            int band = BodyBand.band(BodyBand.of(p.getId()));
+            s.variant = boots ? StepMath.BOOTS
+                    : band == BodyBand.SPENT || band == BodyBand.CRASH ? StepMath.SPENT
+                    : band == BodyBand.WORN ? StepMath.WORN : StepMath.FRESH;
+            s.ticks = StepMath.curveTicks(s.variant);
             // offsets add and blend never restarts: a FULL step that fires while a FULL one runs chains onto it
             if (newest != null && !newest.half && now - newest.start < newest.ticks) {
                 s.pred = newest;
                 s.chain = newest.chain + 1;
                 s.rightLead = !newest.rightLead;
-                s.variant = StepMath.FRESH; // round 2, 3: later steps of a climb take the fresh 8-tick curve
-                s.ticks = StepMath.curveTicks(StepMath.FRESH);
-                if (d != null) s.track = d.chain();
+                if (d != null) s.track = boots ? d.boots() : d.chain();
             } else {
                 s.rightLead = leadFromWalk(p);
-                int band = BodyBand.band(BodyBand.of(p.getId()));
-                s.variant = band == BodyBand.SPENT || band == BodyBand.CRASH ? StepMath.SPENT
-                        : band == BodyBand.WORN ? StepMath.WORN : StepMath.FRESH;
-                s.ticks = StepMath.curveTicks(s.variant);
-                if (d != null) s.track = s.variant == StepMath.SPENT ? d.spent() : d.fresh();
+                if (d != null) s.track = boots ? d.boots() : s.variant == StepMath.SPENT ? d.spent() : d.fresh();
             }
+            if (boots) bootsPuff(p, rise);
+            // A0e part 2: the forward hold runs on the local player's input (variants and StepTiming kinds share numbers)
+            if (p instanceof LocalPlayer && StepUpConfig.ENABLED.get() && StepUpConfig.SLOW.get()) StepHold.start(s.variant, now);
         }
         if (t.n == MAX_STEPS) {
             System.arraycopy(t.steps, 1, t.steps, 0, MAX_STEPS - 1);
             t.n--;
         }
         t.steps[t.n++] = s;
+    }
+
+    /**
+     * Whether the player's step height carries the host's Boots of the Traveller modifier ({@code thaumaturge:traveller_step},
+     * added by the boots on the server while they have vis and the wearer is neither flying nor sneaking). The attribute is
+     * syncable (Attributes.java:94, interstice-a0-notes) and a sync carries its modifiers, so this holds on the client for
+     * the local and for tracked remote players, with no host class on the path.
+     */
+    static boolean hasTravellerStep(Player p) {
+        var step = p.getAttributes().getInstance(Attributes.STEP_HEIGHT);
+        return step != null && step.hasModifier(TRAVELLER_STEP);
+    }
+
+    public static final ResourceLocation TRAVELLER_STEP = ResourceLocation.fromNamespaceAndPath("thaumaturge", "traveller_step");
+
+    /** Boots wisps, tick 0: a small puff under the pushing sole (behind, at the old floor). */
+    private static void bootsPuff(Player p, double rise) {
+        double yaw = Math.toRadians(p.yBodyRot);
+        double bx = p.getX() + Math.sin(yaw) * 0.25, bz = p.getZ() - Math.cos(yaw) * 0.25;
+        for (int i = 0; i < 4; i++) {
+            p.level().addParticle(ParticleTypes.CLOUD, bx + (p.getRandom().nextDouble() - 0.5) * 0.2, p.getY() - rise + 0.05,
+                    bz + (p.getRandom().nextDouble() - 0.5) * 0.2, 0.0, 0.01, 0.0);
+        }
+    }
+
+    /** Boots wisps, tick 2: a soft ring where the lead boot touches the top. */
+    private static void bootsRing(Player p) {
+        double yaw = Math.toRadians(p.yBodyRot);
+        double cx = p.getX() - Math.sin(yaw) * 0.3, cz = p.getZ() + Math.cos(yaw) * 0.3;
+        for (int i = 0; i < 6; i++) {
+            double a = i * (Math.PI / 3.0);
+            p.level().addParticle(ParticleTypes.CLOUD, cx + Math.cos(a) * 0.25, p.getY() + 0.05, cz + Math.sin(a) * 0.25,
+                    Math.cos(a) * 0.015, 0.005, Math.sin(a) * 0.015);
+        }
     }
 
     /** The leg in front in the walk cycle: the right leg swings forward where cos(position * 0.6662) < 0 (HumanoidModel.java:154). */
@@ -172,23 +233,32 @@ public final class StepTracker {
      * (the {@code yo}..{@code y} interpolation the renderer and the camera use). Never above 0: the body is never drawn
      * higher than the game puts it. 0 with no active step.
      */
-    public static double offset(LivingEntity e, float pt, boolean withDip) {
+    public static double offset(LivingEntity e, float pt) {
         if (TRACKS.isEmpty()) return 0.0;
         Track t = TRACKS.get(e.getId());
         if (t == null || t.n == 0) return 0.0;
         double now = e.level().getGameTime() + (double) pt;
         double lag = StepMath.lag(t.steps, t.n, now);
-        double dip = withDip ? StepMath.dips(t.steps, t.n, now) : 0.0;
-        if (lag == 0.0 && dip == 0.0) return 0.0;
+        if (lag == 0.0) return 0.0;
         double rendered = Mth.lerp((double) pt, e.yo, e.getY());
-        double eased = e.lerpTargetY() - lag + dip;
-        return Math.min(0.0, eased - rendered);
+        double eased = e.lerpTargetY() - lag;
+        // A0e: the crouch of the tables is part of the lag (it owes more than the rise) and the boots' float owes less
+        // than nothing, so the offset goes both ways (the old clamp at 0 is gone).
+        return eased - rendered;
     }
 
-    /** First-person camera offset of the local player: the same sum plus the plant dip when view bobbing is on. */
+    /** Third-person backward offset (blocks, <= 0, along the body's facing) while the lead foot is not yet on top. */
+    public static double backOffset(LivingEntity e, float pt) {
+        if (TRACKS.isEmpty()) return 0.0;
+        Track t = TRACKS.get(e.getId());
+        if (t == null || t.n == 0) return 0.0;
+        return StepMath.backs(t.steps, t.n, e.level().getGameTime() + (double) pt);
+    }
+
+    /** First-person camera offset of the local player: eye height only (no back slide, no head nod). */
     public static double cameraOffset(LivingEntity e, float pt) {
         if (TRACKS.isEmpty() || !(e instanceof LocalPlayer)) return 0.0;
-        return offset(e, pt, Minecraft.getInstance().options.bobView().get());
+        return offset(e, pt);
     }
 
     /** The newest step of an entity with its tracks loaded, or null. For {@link StepPose}. */
