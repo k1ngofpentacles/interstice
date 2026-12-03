@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.movingcastle.interstice.mixin.gadomancy.client",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["GolemRendererMixin"],
+  "injectors": { "defaultRequire": 0 }
+}
