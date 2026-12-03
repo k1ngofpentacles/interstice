@@ -76,3 +76,10 @@ type = "optional"
 versionRange = "*"
 ordering = "AFTER"
 side = "BOTH"
+
+[[dependencies.interstice]]
+modId = "botania"
+type = "optional"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"

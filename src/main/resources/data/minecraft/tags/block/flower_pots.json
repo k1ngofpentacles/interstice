@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "interstice:potted_euclidaisy",
+      "required": false
+    },
+    {
+      "id": "interstice:potted_whisperweed",
+      "required": false
+    },
+    {
+      "id": "interstice:potted_tainthistle",
+      "required": false
+    },
+    {
+      "id": "interstice:potted_bloodthorn",
+      "required": false
+    }
+  ]
+}
