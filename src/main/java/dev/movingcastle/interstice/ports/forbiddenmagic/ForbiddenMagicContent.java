@@ -9,7 +9,6 @@ public final class ForbiddenMagicContent {
     private ForbiddenMagicContent() {}
 
     public static void init(IEventBus modBus, ModContainer container) {
-        InfernumFallback.register(modBus);
         ModList mods = ModList.get();
         // FlowerVariants touches Botania classes: it is reached only after this check.
         if (mods.isLoaded("botania")) {

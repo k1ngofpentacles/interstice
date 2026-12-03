@@ -2,7 +2,8 @@
 
     python tools/gen_forbiddenmagic.py
 
-One section per moved feature (part 2 adds the flower data).
+One section per moved feature. (The Infernus fallback pack was here in 0.2.0; it is Forbidden Magic's again since
+Interstice 0.2.1 / FM 0.3.1, USER card 2026-12-03 "Back in Forbidden Magic".)
 """
 import json
 import os
@@ -17,21 +18,6 @@ def w(path, obj):
         json.dump(obj, f, indent=2, ensure_ascii=False)
         f.write('\n')
 
-
-# ------------------------------------------------------------ Infernus fallback pack
-# Offered by ports/forbiddenmagic/InfernumFallback only when thaumadditions is absent. The aspect values are frozen
-# from Forbidden Magic's former output, mods/forbidden-magic-thaumaturge/src/main/resources/packs/infernum_fallback/
-# data/thaumadditions/thaumaturge/aspect/infernum.json (aspect texture stays in FM's jar and is referenced).
-INFERNUM_PACK = 'packs/forbiddenmagic/infernum_fallback'
-w(f'{INFERNUM_PACK}/pack.mcmeta',
-  {'pack': {'pack_format': 48, 'description': 'Interstice: infernum aspect for Forbidden Magic without Thaumic Additions'}})
-w(f'{INFERNUM_PACK}/data/thaumadditions/thaumaturge/aspect/infernum.json', {
-    'tag': 'infernum',
-    'color': 16711680,
-    'components': ['thaumaturge:ignis', 'thaumaturge:praecantatio'],
-    'blend': 771,
-    'texture': 'forbiddenmagic:textures/aspects/infernus.png',
-})
 
 # ------------------------------------------------------------ Floating and potted flowers
 # Registered by ports/forbiddenmagic/FlowerVariants (Botania loaded; the Bloodthorn also with Neo Vitae). Moved from
