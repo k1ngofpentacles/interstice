@@ -1,0 +1,13 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumichorizons"
+    }
+  ],
+  "gain": 0.01,
+  "fight_cap": 0.05,
+  "grace_days": 3,
+  "decay_per_day": 0.02,
+  "floor": "half_peak"
+}

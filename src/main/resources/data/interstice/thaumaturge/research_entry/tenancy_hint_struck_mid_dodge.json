@@ -1,0 +1,48 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumichorizons"
+    }
+  ],
+  "category": "thaumichorizons:horizons",
+  "name": "research.interstice.tenancy_hint_struck_mid_dodge.title",
+  "parents": [
+    "interstice:second_tenancy"
+  ],
+  "column": 23,
+  "row": 1,
+  "icons": [
+    "thaumichorizons:textures/item/human_infusion.png"
+  ],
+  "stages": [
+    {
+      "text": "research.interstice.tenancy_hint_struck_mid_dodge.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumichorizons:horizons",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:humanus",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:fabrico",
+      "amount": 2
+    }
+  ],
+  "complexity": 3,
+  "meta": [
+    "hidden"
+  ]
+}

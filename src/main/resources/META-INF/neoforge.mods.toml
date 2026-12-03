@@ -52,7 +52,7 @@ side = "BOTH"
 [[dependencies.interstice]]
 modId = "thaumichorizons"
 type = "optional"
-versionRange = "*"
+versionRange = "[0.13.0,)"
 ordering = "AFTER"
 side = "BOTH"
 
@@ -66,7 +66,7 @@ side = "BOTH"
 [[dependencies.interstice]]
 modId = "gadomancy"
 type = "optional"
-versionRange = "*"
+versionRange = "[0.18.0,)"
 ordering = "AFTER"
 side = "BOTH"
 
@@ -86,3 +86,6 @@ side = "BOTH"
 
 [[mixins]]
 config = "interstice.client.mixins.json"
+
+[[mixins]]
+config = "interstice.gadomancy.client.mixins.json"

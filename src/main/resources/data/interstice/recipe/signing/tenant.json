@@ -1,0 +1,52 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumichorizons"
+    }
+  ],
+  "type": "interstice:signing",
+  "rank": 2,
+  "components": [
+    {
+      "item": "thaumaturge:quicksilver"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "thaumaturge:quicksilver"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    }
+  ],
+  "aspects": [
+    {
+      "aspect": "thaumaturge:humanus",
+      "amount": 48
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 32
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 32
+    }
+  ],
+  "research": "interstice:tenancy_tenant",
+  "hints": [
+    "interstice:tenancy_hint_struck_mid_dodge",
+    "interstice:tenancy_hint_tainted_warded",
+    "interstice:tenancy_hint_staggered_by_boss",
+    "interstice:tenancy_hint_full_tumor"
+  ],
+  "conditioning": {
+    "mode": "any",
+    "min": 0.33
+  }
+}

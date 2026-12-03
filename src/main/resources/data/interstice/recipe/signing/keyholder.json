@@ -1,0 +1,59 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumichorizons"
+    }
+  ],
+  "type": "interstice:signing",
+  "rank": 3,
+  "components": [
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "item": "minecraft:diamond_block"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:quicksilver"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:quicksilver"
+    }
+  ],
+  "aspects": [
+    {
+      "aspect": "thaumaturge:humanus",
+      "amount": 96
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 64
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 64
+    },
+    {
+      "aspect": "thaumaturge:vinculum",
+      "amount": 32
+    }
+  ],
+  "research": "interstice:tenancy_keyholder",
+  "hints": [
+    "interstice:tenancy_hint_full_tumor",
+    "interstice:tenancy_hint_died_staggered",
+    "interstice:tenancy_hint_died_taint",
+    "interstice:tenancy_hint_died_eldritch"
+  ],
+  "conditioning": {
+    "mode": "any",
+    "min": 0.66
+  }
+}

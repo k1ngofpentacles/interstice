@@ -7,6 +7,7 @@ public final class StepUpConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.BooleanValue ENABLED;
     public static final ModConfigSpec.DoubleValue HEIGHT;
+    public static final ModConfigSpec.BooleanValue SLOW;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -15,6 +16,8 @@ public final class StepUpConfig {
                 .define("enabled", true);
         HEIGHT = b.comment("Step height for players, in blocks. Vanilla is 0.6; 1.0 is one full block.")
                 .defineInRange("height", 1.0, 0.6, 1.0);
+        SLOW = b.comment("Each one-block step slows the player briefly, more when tired; stairs and slabs do not.")
+                .define("slow", true);
         b.pop();
         SPEC = b.build();
     }
