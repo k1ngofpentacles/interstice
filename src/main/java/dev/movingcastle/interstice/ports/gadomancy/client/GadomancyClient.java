@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 package dev.movingcastle.interstice.ports.gadomancy.client;
 
 import net.neoforged.neoforge.common.NeoForge;

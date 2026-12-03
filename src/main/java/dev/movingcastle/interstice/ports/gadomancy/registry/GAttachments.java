@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 package dev.movingcastle.interstice.ports.gadomancy.registry;
 
 import dev.movingcastle.interstice.Interstice;

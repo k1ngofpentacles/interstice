@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 package dev.movingcastle.interstice.ports.gadomancy.golem;
 
 import com.leclowndu93150.thaumaturge.api.aspect.Aspects;
@@ -25,12 +26,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import javax.annotation.Nullable;
 
 /**
- * What the Essentia Draw and Essentia Fill seals may take from and give to (decision Q4 a: the original's list).
+ * What the Essentia Draw and Essentia Fill seals may take from and give to (decision Q4 a: Thaumcraft 4's behaviour, re-implemented).
  *
- * <p><b>Draw</b> (original {@code AIEssentiaGather}): the sealed block when it is a jar or any conduit that releases on the sealed
+ * <p><b>Draw</b> (Thaumcraft 4's behaviour, re-implemented: its {@code AIEssentiaGather}): the sealed block when it is a jar or any conduit that releases on the sealed
  * face (reservoirs, tubes' ends); then the alembic stack: of the alembics from five above down to the sealed block (gaps allowed), the fullest.
- * <b>Fill</b> (original {@code GolemHelper.findJarWithRoom}): a sealed jar brings in every jar connected to it (six-way flood fill,
- * capped at {@link #JAR_CAP}), and the target is chosen by the original's tiers; a sealed block that is not a jar is a conduit that
+ * <b>Fill</b> (Thaumcraft 4's behaviour, re-implemented: its {@code GolemHelper.findJarWithRoom}): a sealed jar brings in every jar connected to it (six-way flood fill,
+ * capped at {@link #JAR_CAP}), and the target is chosen by Thaumcraft 4's tier order, re-implemented; a sealed block that is not a jar is a conduit that
  * receives on the sealed face and pulls the carried aspect.
  *
  * <p>Nothing here ticks: the seals ask these questions on their 20-tick scan and when a golem picks the task.
@@ -161,7 +162,7 @@ public final class EssentiaSpots {
 
     /**
      * Where a golem carrying {@code key} would deliver at this Fill seal, or null when nothing here takes it. A sealed jar plus every
-     * jar connected to it, picked by the original's tiers (nearest to the sealed block within a tier, void jars as if farther).
+     * jar connected to it, picked by Thaumcraft 4's tier order, re-implemented (nearest to the sealed block within a tier, void jars as if farther).
      */
     @Nullable
     public static Delivery planDelivery(Level level, SealPos at, ResourceKey<IAspect> key) {
@@ -204,7 +205,7 @@ public final class EssentiaSpots {
         return new ArrayList<>(found.values());
     }
 
-    /** The original's seven tiers (the first tier with a candidate wins), then the nearest to the sealed block in that tier. */
+    /** Thaumcraft 4's seven tiers, re-implemented (the first tier with a candidate wins), then the nearest to the sealed block in that tier. */
     @Nullable
     static AbstractBlockEntityJar bestJar(Level level, BlockPos sealed, ResourceKey<IAspect> key, Holder<IAspect> aspect) {
         List<AbstractBlockEntityJar> candidates = new ArrayList<>();

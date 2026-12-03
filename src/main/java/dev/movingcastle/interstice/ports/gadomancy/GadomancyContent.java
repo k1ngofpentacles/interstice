@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 package dev.movingcastle.interstice.ports.gadomancy;
 
 import dev.movingcastle.gadomancy.familiar.FamiliarController;

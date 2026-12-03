@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 package dev.movingcastle.interstice.ports.gadomancy.client;
 
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;

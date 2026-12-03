@@ -63,8 +63,9 @@ Works in single player, on LAN, and on a server. Install it on both sides.
 
 ## Licence and credits
 
-Interstice's own code is MIT (see `LICENSE`). Code adapted from an LGPL original keeps that licence and says so in
-its file header. Sources, original authors and the licence of every moved part are listed in `CREDITS.md`.
+Interstice is MIT (see `LICENSE`). Its code is written new: parts that follow an original addon or Thaumcraft 4
+re-implement the behaviour and copy no code. The sources, original authors and licences of everything moved in are
+listed in `CREDITS.md`.
 
 Thaumaturge assets are used with its author's permission. Interstice is not affiliated with or endorsed by the
 Thaumaturge authors or the authors of the original 1.7.10 addons.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 package dev.movingcastle.interstice.ports.gadomancy.golem;
 
 import com.leclowndu93150.thaumaturge.api.golems.GolemDispatch;
