@@ -1,0 +1,101 @@
+[
+  {
+    "id": "fed",
+    "far": false,
+    "period_36": 1.21,
+    "lids": {
+      "top": 0.0,
+      "bottom": 0.0,
+      "sides": 0.0
+    },
+    "grey": false
+  },
+  {
+    "id": "hungry",
+    "far": false,
+    "period_36": 1.35,
+    "lids": {
+      "top": 0.0,
+      "bottom": 0.0,
+      "sides": 0.0
+    },
+    "grey": false
+  },
+  {
+    "id": "starving",
+    "far": true,
+    "period_36": 1.35,
+    "lids": {
+      "top": 0.1665,
+      "bottom": 0.1665,
+      "sides": 0.0
+    },
+    "grey": true
+  },
+  {
+    "id": "bleeding",
+    "far": true,
+    "period_36": 0.8,
+    "lids": {
+      "top": 0.0,
+      "bottom": 0.0,
+      "sides": 0.0
+    },
+    "grey": false
+  },
+  {
+    "id": "cold",
+    "far": true,
+    "period_36": 1.45,
+    "lids": {
+      "top": 0.0,
+      "bottom": 0.0,
+      "sides": 0.0
+    },
+    "grey": false
+  },
+  {
+    "id": "surge",
+    "far": true,
+    "period_36": 0.7,
+    "lids": {
+      "top": 0.0,
+      "bottom": 0.0,
+      "sides": 0.0
+    },
+    "grey": false
+  },
+  {
+    "id": "crash",
+    "far": true,
+    "period_36": 1.4,
+    "lids": {
+      "top": 0.1665,
+      "bottom": 0.1665,
+      "sides": 0.0
+    },
+    "grey": false
+  },
+  {
+    "id": "tired",
+    "far": false,
+    "period_36": 1.5,
+    "lids": {
+      "top": 0.333,
+      "bottom": 0.0,
+      "sides": 0.0
+    },
+    "grey": false
+  },
+  {
+    "id": "overfed",
+    "far": false,
+    "period_36": 1.1,
+    "lids": {
+      "top": 0.0,
+      "bottom": 0.0,
+      "sides": 0.0
+    },
+    "grey": false
+  }
+]

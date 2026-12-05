@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "interstice:crimson_heart",
+    "interstice:flux_gland",
+    "interstice:fin",
+    "interstice:eye_ring",
+    "interstice:gut_vat",
+    "interstice:sinew_duct",
+    "interstice:pilot_seat",
+    "interstice:quickflesh",
+    "interstice:paste_pot",
+    "interstice:bladder_membrane",
+    "interstice:grey_matter",
+    "interstice:grey_matter_stained",
+    "interstice:white_matter",
+    "interstice:deck_plate",
+    "interstice:eye_lens",
+    "interstice:taint_pustule"
+  ]
+}

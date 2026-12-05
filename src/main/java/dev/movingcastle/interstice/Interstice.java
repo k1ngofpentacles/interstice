@@ -29,6 +29,7 @@ public final class Interstice {
         // A0: players step up one block (server config, common), and the client-side step state and eye ease.
         container.registerConfig(ModConfig.Type.SERVER, StepUpConfig.SPEC, "interstice-server.toml");
         StepUp.init(modBus);
+        dev.movingcastle.interstice.fluxbrain.FluxbrainRegistry.init(modBus);
         if (FMLEnvironment.dist.isClient()) IntersticeClient.init();
         Ports.init(modBus, container);
     }

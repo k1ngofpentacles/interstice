@@ -1,0 +1,18 @@
+{
+  "turn_cut_per_missing": 0.35,
+  "turn_floor": 0.3,
+  "pull_torque_per_missing": 0.04,
+  "pull_force_per_missing": 0.02,
+  "regrow_ticks": 600,
+  "rise_blocks": 1.0,
+  "still_speed": 0.05,
+  "still_ticks": 100,
+  "ground_slack": 1.5,
+  "turn_threshold": 0.1,
+  "collision_velocity": 8.0,
+  "pairs": {
+    "28": 1,
+    "36": 2,
+    "48": 3
+  }
+}

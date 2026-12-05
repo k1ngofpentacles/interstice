@@ -21,6 +21,7 @@ public final class IntersticeClient {
             var bus = c.getEventBus();
             if (bus != null) bus.addListener(RegisterClientReloadListenersEvent.class,
                     e -> e.registerReloadListener(new StepPose()));
+            if (bus != null) dev.movingcastle.interstice.fluxbrain.client.FluxbrainClient.init(bus);
         });
     }
 }

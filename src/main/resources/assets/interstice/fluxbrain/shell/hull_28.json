@@ -1,0 +1,42 @@
+{
+ "size": 28,
+ "shell_blocks": 1984,
+ "shell_blocks_without_solid_subvoxel": 51,
+ "shell_blocks_without_solid_subvoxel_pct": 2.57,
+ "subvoxels_kept": 8690,
+ "solid_subvoxels_outside_shell_blocks": 11562,
+ "dropped_but_exposed_to_outside_air": 69,
+ "dropped_exposed_pct_of_kept": 0.79,
+ "quads": 8404,
+ "bytes": 276908,
+ "bytes_per_quad": 32,
+ "gpu_bytes_at_28_per_vertex": 941248,
+ "sha1": "dabea8f52009075fffa2bb4031d1037b4e20bd07",
+ "dimensions": [
+  28,
+  22,
+  25
+ ],
+ "bounds_blocks": {
+  "min": [
+   0.0,
+   0.5,
+   1.0
+  ],
+  "max": [
+   28.0,
+   21.0,
+   24.0
+  ]
+ },
+ "format": "FBSM v1, see shell_mesh.py header",
+ "heart": {
+  "pos": [
+   7,
+   9,
+   9
+  ],
+  "facing": "east"
+ },
+ "hull_blocks": 3843
+}

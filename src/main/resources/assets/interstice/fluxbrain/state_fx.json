@@ -1,0 +1,67 @@
+{
+  "provisional": "state-particles",
+  "note": "far-reading effects, spawned by the client with the always-visible flag; DUST particles (scale max 4)",
+  "bands": {
+    "bleeding": {
+      "airborne_only": true,
+      "colour": [
+        120,
+        8,
+        14
+      ],
+      "scale": 4.0,
+      "drops_per_s": 10.0,
+      "drop_fall": -2.0,
+      "trail_per_s": 24.0,
+      "trail_length_per_size": 1.0
+    },
+    "cold": {
+      "colour": [
+        235,
+        240,
+        250
+      ],
+      "scale": 4.0,
+      "every_beats": 4,
+      "puffs_per_vent": 14,
+      "rise_per_size": 0.25,
+      "vents": {
+        "aft": 0.2,
+        "beam": 0.08,
+        "up": 0.15
+      }
+    },
+    "surge": {
+      "colour": [
+        221,
+        172,
+        255
+      ],
+      "scale": 4.0,
+      "per_beat": 10,
+      "speed": 1.2
+    },
+    "starving": {
+      "colour": [
+        138,
+        135,
+        130
+      ],
+      "scale": 4.0,
+      "motes_per_s": 6.0,
+      "fall": -0.8,
+      "spread_per_size": 0.18
+    },
+    "crash": {
+      "colour": [
+        70,
+        24,
+        100
+      ],
+      "scale": 4.0,
+      "per_beat": 7,
+      "skip_every": 4,
+      "speed": 1.0
+    }
+  }
+}

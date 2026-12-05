@@ -1,0 +1,26 @@
+{
+  "grey_matter": {
+    "group": "lining",
+    "base": [
+      187,
+      127,
+      110
+    ]
+  },
+  "grey_matter_stained": {
+    "group": "vein",
+    "base": [
+      101,
+      38,
+      108
+    ]
+  },
+  "white_matter": {
+    "group": "lining",
+    "base": [
+      227,
+      212,
+      181
+    ]
+  }
+}

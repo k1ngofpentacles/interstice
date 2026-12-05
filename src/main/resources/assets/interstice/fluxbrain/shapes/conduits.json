@@ -1,0 +1,655 @@
+{
+ "bounds": [
+  -0.0005,
+  -0.4505,
+  0.1395,
+  3.0005,
+  0.5505,
+  1.4205
+ ],
+ "origin": [
+  1.5,
+  0.0,
+  0.75
+ ],
+ "poses": {
+  "rooted": {
+   "parts": [
+    {
+     "name": "duct",
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "boxes": [
+      {
+       "from": [
+        0,
+        0.05,
+        0.2
+       ],
+       "to": [
+        1.0,
+        0.47,
+        0.62
+       ],
+       "material": "flesh",
+       "tone": 3,
+       "lit": false
+      },
+      {
+       "from": [
+        0.45,
+        0.02,
+        0.17
+       ],
+       "to": [
+        0.55,
+        0.5,
+        0.65
+       ],
+       "material": "bone",
+       "tone": 4,
+       "lit": false
+      },
+      {
+       "from": [
+        1,
+        0.05,
+        0.2
+       ],
+       "to": [
+        2.0,
+        0.47,
+        0.62
+       ],
+       "material": "flesh",
+       "tone": 3,
+       "lit": false
+      },
+      {
+       "from": [
+        1.45,
+        0.02,
+        0.17
+       ],
+       "to": [
+        1.55,
+        0.5,
+        0.65
+       ],
+       "material": "bone",
+       "tone": 4,
+       "lit": false
+      },
+      {
+       "from": [
+        2,
+        0.05,
+        0.2
+       ],
+       "to": [
+        3.0,
+        0.47,
+        0.62
+       ],
+       "material": "flesh",
+       "tone": 3,
+       "lit": false
+      },
+      {
+       "from": [
+        2.45,
+        0.02,
+        0.17
+       ],
+       "to": [
+        2.55,
+        0.5,
+        0.65
+       ],
+       "material": "bone",
+       "tone": 4,
+       "lit": false
+      },
+      {
+       "from": [
+        1.2,
+        0.0,
+        0.14
+       ],
+       "to": [
+        1.8,
+        0.55,
+        0.68
+       ],
+       "material": "flesh",
+       "tone": 4,
+       "lit": false
+      }
+     ]
+    },
+    {
+     "name": "cord",
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "boxes": [
+      {
+       "from": [
+        0,
+        0.04,
+        1.2
+       ],
+       "to": [
+        1.0,
+        0.2,
+        1.36
+       ],
+       "material": "taint",
+       "tone": 4,
+       "lit": true
+      },
+      {
+       "from": [
+        0.4,
+        0.02,
+        1.16
+       ],
+       "to": [
+        0.6,
+        0.24,
+        1.4
+       ],
+       "material": "taint",
+       "tone": 3,
+       "lit": false
+      },
+      {
+       "from": [
+        1,
+        0.04,
+        1.2
+       ],
+       "to": [
+        2.0,
+        0.2,
+        1.36
+       ],
+       "material": "taint",
+       "tone": 4,
+       "lit": true
+      },
+      {
+       "from": [
+        1.4,
+        0.02,
+        1.16
+       ],
+       "to": [
+        1.6,
+        0.24,
+        1.4
+       ],
+       "material": "taint",
+       "tone": 3,
+       "lit": false
+      },
+      {
+       "from": [
+        2,
+        0.04,
+        1.2
+       ],
+       "to": [
+        3.0,
+        0.2,
+        1.36
+       ],
+       "material": "taint",
+       "tone": 4,
+       "lit": true
+      },
+      {
+       "from": [
+        2.4,
+        0.02,
+        1.16
+       ],
+       "to": [
+        2.6,
+        0.24,
+        1.4
+       ],
+       "material": "taint",
+       "tone": 3,
+       "lit": false
+      },
+      {
+       "from": [
+        0.78,
+        0.02,
+        1.14
+       ],
+       "to": [
+        1.02,
+        0.24,
+        1.42
+       ],
+       "material": "primordial",
+       "tone": 5,
+       "lit": true
+      }
+     ]
+    },
+    {
+     "name": "roots",
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "boxes": [
+      {
+       "from": [
+        0.2,
+        -0.45,
+        0.35
+       ],
+       "to": [
+        0.28,
+        0.05,
+        0.43
+       ],
+       "material": "taint",
+       "tone": 2,
+       "lit": false
+      },
+      {
+       "from": [
+        0.75,
+        -0.4,
+        0.3
+       ],
+       "to": [
+        0.83,
+        0.05,
+        0.38
+       ],
+       "material": "taint",
+       "tone": 2,
+       "lit": false
+      },
+      {
+       "from": [
+        0.55,
+        -0.35,
+        1.25
+       ],
+       "to": [
+        0.61,
+        0.05,
+        1.31
+       ],
+       "material": "taint",
+       "tone": 2,
+       "lit": false
+      },
+      {
+       "from": [
+        1.2,
+        -0.45,
+        0.35
+       ],
+       "to": [
+        1.28,
+        0.05,
+        0.43
+       ],
+       "material": "taint",
+       "tone": 2,
+       "lit": false
+      },
+      {
+       "from": [
+        1.75,
+        -0.4,
+        0.3
+       ],
+       "to": [
+        1.83,
+        0.05,
+        0.38
+       ],
+       "material": "taint",
+       "tone": 2,
+       "lit": false
+      },
+      {
+       "from": [
+        1.55,
+        -0.35,
+        1.25
+       ],
+       "to": [
+        1.61,
+        0.05,
+        1.31
+       ],
+       "material": "taint",
+       "tone": 2,
+       "lit": false
+      },
+      {
+       "from": [
+        2.2,
+        -0.45,
+        0.35
+       ],
+       "to": [
+        2.28,
+        0.05,
+        0.43
+       ],
+       "material": "taint",
+       "tone": 2,
+       "lit": false
+      },
+      {
+       "from": [
+        2.75,
+        -0.4,
+        0.3
+       ],
+       "to": [
+        2.83,
+        0.05,
+        0.38
+       ],
+       "material": "taint",
+       "tone": 2,
+       "lit": false
+      },
+      {
+       "from": [
+        2.55,
+        -0.35,
+        1.25
+       ],
+       "to": [
+        2.61,
+        0.05,
+        1.31
+       ],
+       "material": "taint",
+       "tone": 2,
+       "lit": false
+      }
+     ]
+    }
+   ]
+  },
+  "withered": {
+   "parts": [
+    {
+     "name": "duct",
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "boxes": [
+      {
+       "from": [
+        0,
+        0.0,
+        0.2
+       ],
+       "to": [
+        1.0,
+        0.28,
+        0.7
+       ],
+       "material": "stone",
+       "tone": 2,
+       "lit": false
+      },
+      {
+       "from": [
+        0.45,
+        0.0,
+        0.17
+       ],
+       "to": [
+        0.55,
+        0.34,
+        0.73
+       ],
+       "material": "bone",
+       "tone": 2,
+       "lit": false
+      },
+      {
+       "from": [
+        1,
+        0.0,
+        0.2
+       ],
+       "to": [
+        2.0,
+        0.28,
+        0.7
+       ],
+       "material": "stone",
+       "tone": 2,
+       "lit": false
+      },
+      {
+       "from": [
+        1.45,
+        0.0,
+        0.17
+       ],
+       "to": [
+        1.55,
+        0.34,
+        0.73
+       ],
+       "material": "bone",
+       "tone": 2,
+       "lit": false
+      },
+      {
+       "from": [
+        2,
+        0.0,
+        0.2
+       ],
+       "to": [
+        3.0,
+        0.28,
+        0.7
+       ],
+       "material": "stone",
+       "tone": 2,
+       "lit": false
+      },
+      {
+       "from": [
+        2.45,
+        0.0,
+        0.17
+       ],
+       "to": [
+        2.55,
+        0.34,
+        0.73
+       ],
+       "material": "bone",
+       "tone": 2,
+       "lit": false
+      }
+     ]
+    },
+    {
+     "name": "cord",
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "boxes": [
+      {
+       "from": [
+        0,
+        0.0,
+        1.2
+       ],
+       "to": [
+        1.0,
+        0.1,
+        1.36
+       ],
+       "material": "stone",
+       "tone": 1,
+       "lit": false
+      },
+      {
+       "from": [
+        0.4,
+        0.0,
+        1.16
+       ],
+       "to": [
+        0.6,
+        0.14,
+        1.4
+       ],
+       "material": "stone",
+       "tone": 1,
+       "lit": false
+      },
+      {
+       "from": [
+        1,
+        0.0,
+        1.2
+       ],
+       "to": [
+        2.0,
+        0.1,
+        1.36
+       ],
+       "material": "stone",
+       "tone": 1,
+       "lit": false
+      },
+      {
+       "from": [
+        1.4,
+        0.0,
+        1.16
+       ],
+       "to": [
+        1.6,
+        0.14,
+        1.4
+       ],
+       "material": "stone",
+       "tone": 1,
+       "lit": false
+      },
+      {
+       "from": [
+        2,
+        0.0,
+        1.2
+       ],
+       "to": [
+        3.0,
+        0.1,
+        1.36
+       ],
+       "material": "stone",
+       "tone": 1,
+       "lit": false
+      },
+      {
+       "from": [
+        2.4,
+        0.0,
+        1.16
+       ],
+       "to": [
+        2.6,
+        0.14,
+        1.4
+       ],
+       "material": "stone",
+       "tone": 1,
+       "lit": false
+      }
+     ]
+    },
+    {
+     "name": "roots",
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "boxes": [
+      {
+       "from": [
+        0,
+        -0.01,
+        0.2
+       ],
+       "to": [
+        0.01,
+        0.0,
+        0.21
+       ],
+       "material": "dust",
+       "tone": 1,
+       "lit": false
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

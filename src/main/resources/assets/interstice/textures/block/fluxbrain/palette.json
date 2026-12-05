@@ -1,0 +1,586 @@
+{
+ "cell": 16,
+ "size": [
+  128,
+  112
+ ],
+ "cells": {
+  "blood:1": {
+   "u": 0,
+   "v": 0,
+   "lit": true,
+   "unlit": true,
+   "rgb": [
+    109,
+    0,
+    41
+   ]
+  },
+  "blood:2": {
+   "u": 16,
+   "v": 0,
+   "lit": true,
+   "unlit": true,
+   "rgb": [
+    146,
+    0,
+    37
+   ]
+  },
+  "blood:3": {
+   "u": 32,
+   "v": 0,
+   "lit": true,
+   "unlit": true,
+   "rgb": [
+    184,
+    20,
+    40
+   ]
+  },
+  "blood:4": {
+   "u": 48,
+   "v": 0,
+   "lit": true,
+   "unlit": false,
+   "rgb": [
+    241,
+    59,
+    54
+   ]
+  },
+  "blood:5": {
+   "u": 64,
+   "v": 0,
+   "lit": true,
+   "unlit": false,
+   "rgb": [
+    255,
+    121,
+    90
+   ]
+  },
+  "bone:2": {
+   "u": 80,
+   "v": 0,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    198,
+    179,
+    150
+   ]
+  },
+  "bone:3": {
+   "u": 96,
+   "v": 0,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    230,
+    220,
+    192
+   ]
+  },
+  "bone:4": {
+   "u": 112,
+   "v": 0,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    255,
+    246,
+    218
+   ]
+  },
+  "brass:2": {
+   "u": 0,
+   "v": 16,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    156,
+    93,
+    24
+   ]
+  },
+  "brass:3": {
+   "u": 16,
+   "v": 16,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    201,
+    151,
+    58
+   ]
+  },
+  "brass:4": {
+   "u": 32,
+   "v": 16,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    255,
+    204,
+    97
+   ]
+  },
+  "char:1": {
+   "u": 48,
+   "v": 16,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    29,
+    22,
+    20
+   ]
+  },
+  "char:2": {
+   "u": 64,
+   "v": 16,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    37,
+    29,
+    25
+   ]
+  },
+  "clay:2": {
+   "u": 80,
+   "v": 16,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    151,
+    77,
+    43
+   ]
+  },
+  "clay:3": {
+   "u": 96,
+   "v": 16,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    181,
+    121,
+    74
+   ]
+  },
+  "copper:2": {
+   "u": 112,
+   "v": 16,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    160,
+    59,
+    28
+   ]
+  },
+  "copper:3": {
+   "u": 0,
+   "v": 32,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    201,
+    112,
+    61
+   ]
+  },
+  "cortex:1": {
+   "u": 16,
+   "v": 32,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    140,
+    75,
+    69
+   ]
+  },
+  "cortex:2": {
+   "u": 32,
+   "v": 32,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    170,
+    104,
+    91
+   ]
+  },
+  "cortex:3": {
+   "u": 48,
+   "v": 32,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    200,
+    146,
+    126
+   ]
+  },
+  "cortex:4": {
+   "u": 64,
+   "v": 32,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    247,
+    194,
+    168
+   ]
+  },
+  "cortex:5": {
+   "u": 80,
+   "v": 32,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    255,
+    214,
+    186
+   ]
+  },
+  "crystal_terra:2": {
+   "u": 96,
+   "v": 32,
+   "lit": true,
+   "unlit": false,
+   "rgb": [
+    41,
+    138,
+    46
+   ]
+  },
+  "crystal_terra:3": {
+   "u": 112,
+   "v": 32,
+   "lit": true,
+   "unlit": false,
+   "rgb": [
+    79,
+    174,
+    72
+   ]
+  },
+  "dust:1": {
+   "u": 0,
+   "v": 48,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    136,
+    62,
+    10
+   ]
+  },
+  "flesh:1": {
+   "u": 16,
+   "v": 48,
+   "lit": true,
+   "unlit": true,
+   "rgb": [
+    130,
+    50,
+    71
+   ]
+  },
+  "flesh:2": {
+   "u": 32,
+   "v": 48,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    163,
+    71,
+    83
+   ]
+  },
+  "flesh:3": {
+   "u": 48,
+   "v": 48,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    196,
+    106,
+    106
+   ]
+  },
+  "flesh:4": {
+   "u": 64,
+   "v": 48,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    247,
+    161,
+    148
+   ]
+  },
+  "flesh:5": {
+   "u": 80,
+   "v": 48,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    255,
+    193,
+    170
+   ]
+  },
+  "glass:3": {
+   "u": 96,
+   "v": 48,
+   "lit": true,
+   "unlit": false,
+   "rgb": [
+    191,
+    227,
+    234
+   ]
+  },
+  "glass:4": {
+   "u": 112,
+   "v": 48,
+   "lit": true,
+   "unlit": false,
+   "rgb": [
+    214,
+    254,
+    255
+   ]
+  },
+  "glass:5": {
+   "u": 0,
+   "v": 64,
+   "lit": true,
+   "unlit": false,
+   "rgb": [
+    221,
+    255,
+    250
+   ]
+  },
+  "gold:3": {
+   "u": 16,
+   "v": 64,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    232,
+    184,
+    48
+   ]
+  },
+  "primordial:5": {
+   "u": 32,
+   "v": 64,
+   "lit": true,
+   "unlit": false,
+   "rgb": [
+    237,
+    197,
+    255
+   ]
+  },
+  "screen:1": {
+   "u": 48,
+   "v": 64,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    13,
+    37,
+    42
+   ]
+  },
+  "seasoned_timber:3": {
+   "u": 64,
+   "v": 64,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    125,
+    102,
+    80
+   ]
+  },
+  "stone:1": {
+   "u": 80,
+   "v": 64,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    92,
+    86,
+    80
+   ]
+  },
+  "stone:2": {
+   "u": 96,
+   "v": 64,
+   "lit": true,
+   "unlit": true,
+   "rgb": [
+    115,
+    109,
+    101
+   ]
+  },
+  "stone:3": {
+   "u": 112,
+   "v": 64,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    138,
+    135,
+    130
+   ]
+  },
+  "stone:4": {
+   "u": 0,
+   "v": 80,
+   "lit": true,
+   "unlit": false,
+   "rgb": [
+    177,
+    174,
+    168
+   ]
+  },
+  "taint:2": {
+   "u": 16,
+   "v": 80,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    90,
+    19,
+    114
+   ]
+  },
+  "taint:3": {
+   "u": 32,
+   "v": 80,
+   "lit": true,
+   "unlit": true,
+   "rgb": [
+    122,
+    42,
+    140
+   ]
+  },
+  "taint:4": {
+   "u": 48,
+   "v": 80,
+   "lit": true,
+   "unlit": true,
+   "rgb": [
+    205,
+    129,
+    252
+   ]
+  },
+  "taint:5": {
+   "u": 64,
+   "v": 80,
+   "lit": true,
+   "unlit": false,
+   "rgb": [
+    212,
+    151,
+    255
+   ]
+  },
+  "tint:white": {
+   "u": 80,
+   "v": 80,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    255,
+    255,
+    255
+   ]
+  },
+  "wrought_iron:1": {
+   "u": 96,
+   "v": 80,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    46,
+    48,
+    59
+   ]
+  },
+  "wrought_iron:2": {
+   "u": 112,
+   "v": 80,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    62,
+    67,
+    80
+   ]
+  },
+  "wrought_iron:3": {
+   "u": 0,
+   "v": 96,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    86,
+    90,
+    100
+   ]
+  },
+  "wrought_iron:4": {
+   "u": 16,
+   "v": 96,
+   "lit": false,
+   "unlit": true,
+   "rgb": [
+    119,
+    125,
+    136
+   ]
+  }
+ },
+ "lit_cells": [
+  "blood:1",
+  "blood:2",
+  "blood:3",
+  "blood:4",
+  "blood:5",
+  "crystal_terra:2",
+  "crystal_terra:3",
+  "flesh:1",
+  "glass:3",
+  "glass:4",
+  "glass:5",
+  "primordial:5",
+  "stone:2",
+  "stone:4",
+  "taint:3",
+  "taint:4",
+  "taint:5"
+ ],
+ "always_lit_materials": [
+  "blood",
+  "crystal_terra",
+  "glass",
+  "primordial",
+  "stone",
+  "taint"
+ ]
+}

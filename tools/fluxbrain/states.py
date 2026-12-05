@@ -1,0 +1,113 @@
+# SPDX-License-Identifier: MIT
+"""Fluxbrain F6: how the ship's state shows on the body, as data.
+
+band_tints(): the one tint table (client side, `assets/interstice/fluxbrain/band_tints.json`), read by the organ renderer and
+by F7's hull blocks. Every value comes from the approved sheet (d), docs/concepts/interstice_fluxbrain/gen/sheets.py
+`sheet_d` (decisions.md:790); the sheet line of each is in `SHEET_LINE`. A tint is `{"to": [r, g, b], "t": 0..1}`: the
+palette colour of the group moves that far toward `to` (the sheet's `mix(base, to, t)`); `t` 1 replaces it.
+
+Groups (the sheet's palette families, mapped onto the organs' materials, GROUPS below):
+  vein   = the violet vessels (taint, unlit)     brain = the skin (flesh)     node = the glow nodes (taint, lit)
+  lining = the hall's inner lining (F7's blocks; no organ material is in it)
+Node states: lit (as built), dim, off (dark, unlit), bright (pink-white), flicker (on, or the `to`/`t` look when "off").
+
+state_fx(): `assets/interstice/fluxbrain/state_fx.json`, the far-reading particle numbers, all PROVISIONAL(state-particles).
+"""
+import colours
+
+# material and lit-ness of each group ("lit": None means either). The names are the sheet's palette keys.
+GROUPS = {
+    "vein": {"materials": ["taint"], "lit": False},
+    "brain": {"materials": ["flesh"], "lit": None},
+    "node": {"materials": ["taint"], "lit": True},
+    "lining": {"materials": [], "lit": False},
+}
+
+# PROVISIONAL(starve-sag): degrees the bow settles nose-down while starving in the air (sheet d `sag=9.0`).
+STARVE_SAG_DEG = 9.0
+
+
+def _t(material, i):
+    return tuple(colours.tone(material, i)[:3])     # taint 4-5 = the hull's pustule ramp (colours.py)
+
+
+def _mix(a, b, t):
+    return tuple(a[k] * (1 - t) + b[k] * t for k in range(3))
+
+
+def _rgb(c):
+    return [int(round(max(0, min(255, v)))) for v in c]
+
+
+GREY = _t("stone", 3)                                    # sheet line 525: grey = col("stone", 3)
+WHITE = _mix(_t("parchment", 4), _t("flesh", 4), 0.25)   # brain_hull.py PAL["white"]
+CHAR1 = _t("char", 1)
+PUSTULE = _t("taint", 5)                                # decisions.md:824 (purple, not pink): the hull's pustule ramp, lightest tone (hull.py PUS[5]), not the sheet's #ff9be6
+SURGE_WHITE = _mix(_t("taint", 5), (255, 255, 255), 0.2)   # sheet line 670 "pink-white", now violet-white from PUS[5] (decisions.md:824)
+VEIN = _t("taint", 3)                                    # PAL["vein"]
+
+# the sheet line each value comes from (sheets.py)
+SHEET_LINE = {
+    "hungry": "603-604", "starving": "611-614", "bleeding": "641, 653", "cold": "659-660, 665", "surge": "670-672",
+    "crash": "677-680", "tired": "684-686", "overfed": "700, 712"}
+
+
+def _tint(to, t):
+    return {"to": _rgb(to), "t": t}
+
+
+def band_tints():
+    off_look = _tint(CHAR1, 0.85)
+    nodes = {
+        "lit": {"state": "lit", "to": _rgb(CHAR1), "t": 0.0},
+        "dim": {"state": "dim", "to": _rgb(CHAR1), "t": 0.45},                    # sheet nodes="dim"
+        "off": {"state": "off", "to": _rgb(CHAR1), "t": 0.85},                    # nodes="off"
+        "bright": {"state": "bright", "to": _rgb(SURGE_WHITE), "t": 0.55},        # nodes="bright"
+        "flicker": {"state": "flicker", "to": off_look["to"], "t": off_look["t"]},   # nodes="flicker", out of step
+    }
+    dark_vein = _mix(_t("taint", 1), _t("char", 1), 0.35)                         # line 692
+    surge_vein = _mix(_t("taint", 5), SURGE_WHITE, 0.45)                          # line 670
+    bands = {
+        "fed": {"node": nodes["lit"]},
+        "hungry": {"vein": _tint(GREY, 0.5), "lining": _tint(GREY, 0.25), "node": nodes["dim"]},
+        "starving": {"vein": _tint(GREY, 0.75), "brain": _tint(GREY, 0.25), "lining": _tint(CHAR1, 0.6),
+                     "node": nodes["off"]},
+        "bleeding": {"brain": _tint(WHITE, 0.3), "lining": _tint(WHITE, 0.25), "node": nodes["lit"]},
+        "cold": {"vein": _tint(WHITE, 0.35), "brain": _tint(WHITE, 0.45), "lining": _tint(WHITE, 0.4), "node": nodes["lit"]},
+        "surge": {"vein": dict(_tint(surge_vein, 1.0), lit=True), "brain": _tint(PUSTULE, 0.12), "lining": _tint(PUSTULE, 0.15),
+                  "node": nodes["bright"]},
+        "crash": {"vein": _tint(_t("taint", 1), 1.0), "brain": _tint(GREY, 0.3), "lining": _tint(GREY, 0.3),
+                  "node": nodes["flicker"]},
+        "tired": {"vein": _tint(GREY, 0.35), "lining": _tint(GREY, 0.2), "node": nodes["dim"]},
+        "overfed": {"vein": _tint(dark_vein, 1.0), "lining": _tint(_t("flesh", 1), 0.3), "node": nodes["lit"]},
+    }
+    pupil = {"surge": 1.0, "crash": 0.0}                 # sheet pupil=1.0 / 0.0, else the cell default 0.4
+    for bid, b in bands.items():
+        b["pupil"] = pupil.get(bid, 0.4)
+        b["sag"] = STARVE_SAG_DEG if bid == "starving" else 0.0
+    return {"groups": GROUPS, "bands": bands, "sheet_lines": SHEET_LINE,
+            "note": "generated by tools/gen_fluxbrain.py from tools/fluxbrain/states.py; colours 0..255"}
+
+
+def state_fx():
+    """PROVISIONAL(state-particles): rates per second and sizes; breath vents PROVISIONAL(breath-vents)."""
+    return {
+        "provisional": "state-particles",
+        "note": "far-reading effects, spawned by the client with the always-visible flag; DUST particles (scale max 4)",
+        "bands": {
+            # bleeding, only airborne: dark red drops falling from the starboard flank, a trail behind the motion
+            "bleeding": {"airborne_only": True, "colour": [120, 8, 14], "scale": 4.0,
+                         "drops_per_s": 10.0, "drop_fall": -2.0, "trail_per_s": 24.0, "trail_length_per_size": 1.0},
+            # cold: a white breath plume from two vents aft of the heart, every 4 beats, rising about a quarter of the length
+            "cold": {"colour": [235, 240, 250], "scale": 4.0, "every_beats": 4, "puffs_per_vent": 14,
+                     "rise_per_size": 0.25,
+                     # PROVISIONAL(breath-vents): aft of the heart, across the beam, up the back (fractions of the length)
+                     "vents": {"aft": 0.2, "beam": 0.08, "up": 0.15}},
+            # surge: pink-white sparks pulsing on the beat at the heart
+            "surge": {"colour": _rgb(SURGE_WHITE), "scale": 4.0, "per_beat": 10, "speed": 1.2},
+            # starving: drained grey motes drifting down round the hull
+            "starving": {"colour": [138, 135, 130], "scale": 4.0, "motes_per_s": 6.0, "fall": -0.8, "spread_per_size": 0.18},
+            # crash: dark violet sparks stuttering on the uneven beat, one beat in four skipped
+            "crash": {"colour": [70, 24, 100], "scale": 4.0, "per_beat": 7, "skip_every": 4, "speed": 1.0},
+        },
+    }

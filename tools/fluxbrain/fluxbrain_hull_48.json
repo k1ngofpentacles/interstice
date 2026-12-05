@@ -1,0 +1,257 @@
+{
+ "size": 48,
+ "dimensions": [
+  48,
+  37,
+  43
+ ],
+ "origin_hull_cell": [
+  -23.5,
+  -19.5,
+  -21.0
+ ],
+ "blocks": 21772,
+ "counts": {
+  "bladder_membrane": 3012,
+  "crimson_heart": 1,
+  "deck_plate": 1171,
+  "eye_lens": 4,
+  "eye_ring": 1,
+  "fin": 6,
+  "flux_gland": 4,
+  "grey_matter": 6493,
+  "grey_matter_stained": 2468,
+  "pilot_seat": 1,
+  "taint_pustule": 40,
+  "white_matter": 8571
+ },
+ "organs": {
+  "flux_gland": [
+   {
+    "hull": [
+     -6.5,
+     -0.5,
+     -14.0
+    ],
+    "structure": [
+     17,
+     19,
+     7
+    ]
+   },
+   {
+    "hull": [
+     -6.5,
+     -0.5,
+     14.0
+    ],
+    "structure": [
+     17,
+     19,
+     35
+    ]
+   },
+   {
+    "hull": [
+     6.5,
+     -0.5,
+     -14.0
+    ],
+    "structure": [
+     30,
+     19,
+     7
+    ]
+   },
+   {
+    "hull": [
+     6.5,
+     -0.5,
+     14.0
+    ],
+    "structure": [
+     30,
+     19,
+     35
+    ]
+   }
+  ],
+  "crimson_heart": [
+   {
+    "hull": [
+     -11.5,
+     -2.5,
+     -6.0
+    ],
+    "structure": [
+     12,
+     17,
+     15
+    ]
+   }
+  ],
+  "eye_ring": [
+   {
+    "hull": [
+     8.5,
+     -0.5,
+     0.0
+    ],
+    "structure": [
+     32,
+     19,
+     21
+    ]
+   }
+  ],
+  "pilot_seat": [
+   {
+    "hull": [
+     4.5,
+     -0.5,
+     0.0
+    ],
+    "structure": [
+     28,
+     19,
+     21
+    ]
+   }
+  ],
+  "fin": [
+   {
+    "hull": [
+     6.5,
+     3.5,
+     -20.0
+    ],
+    "structure": [
+     30,
+     23,
+     1
+    ]
+   },
+   {
+    "hull": [
+     6.5,
+     3.5,
+     20.0
+    ],
+    "structure": [
+     30,
+     23,
+     41
+    ]
+   },
+   {
+    "hull": [
+     -1.5,
+     3.5,
+     -21.0
+    ],
+    "structure": [
+     22,
+     23,
+     0
+    ]
+   },
+   {
+    "hull": [
+     -1.5,
+     3.5,
+     21.0
+    ],
+    "structure": [
+     22,
+     23,
+     42
+    ]
+   },
+   {
+    "hull": [
+     -9.5,
+     2.5,
+     -20.0
+    ],
+    "structure": [
+     14,
+     22,
+     1
+    ]
+   },
+   {
+    "hull": [
+     -9.5,
+     2.5,
+     20.0
+    ],
+    "structure": [
+     14,
+     22,
+     41
+    ]
+   }
+  ],
+  "eye_lens": [
+   {
+    "hull": [
+     21.5,
+     0.5,
+     0.0
+    ],
+    "structure": [
+     45,
+     20,
+     21
+    ]
+   },
+   {
+    "hull": [
+     21.5,
+     0.5,
+     1.0
+    ],
+    "structure": [
+     45,
+     20,
+     22
+    ]
+   },
+   {
+    "hull": [
+     21.5,
+     1.5,
+     0.0
+    ],
+    "structure": [
+     45,
+     21,
+     21
+    ]
+   },
+   {
+    "hull": [
+     21.5,
+     1.5,
+     1.0
+    ],
+    "structure": [
+     45,
+     21,
+     22
+    ]
+   }
+  ]
+ },
+ "sac_cells": 2984,
+ "sac_air_cells": 6606,
+ "heart_well_cells": 1,
+ "not_placed": [
+  "breath vents (PROVISIONAL(breath-vents)): no block exists for them; hullfit draws two spiracles on the occipital flanks (lungs() at 48 only)",
+  "sinew ducts and the blood loop (hullfit.blood_loop): drawn as box runs along the deck edge, not as placed blocks; sinew_duct is a drawn organ with no placement in hullfit",
+  "gas necks as a block: none; the neck is a tube of bladder_membrane round each gland's column (their colour is the membrane's: flesh 4)",
+  "goo tank and pipes, gullet port, water port and grate, carcass hook, skin plates, lungs, thrusters, the hatch rungs: Create parts or concept dressing, no Interstice block",
+  "taint tendrils and unlit growth stubs of round 3's taint_extras: no block"
+ ],
+ "within_48_cube": true
+}

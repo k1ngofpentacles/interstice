@@ -1,0 +1,6 @@
+{
+  "selector": "interstice:deck_plate",
+  "properties": {
+    "sable:mass": 1.1
+  }
+}

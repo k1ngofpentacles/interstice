@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "interstice:block/grey_matter"
+    },
+    "formed=true": {
+      "model": "interstice:block/fluxbrain/formed_empty"
+    }
+  }
+}
